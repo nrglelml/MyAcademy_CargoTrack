@@ -9,7 +9,7 @@ namespace CargoTrack.DTO.DTOs.BranchDtos
         public string Name { get; set; }
         public Guid CityId { get; set; }
         public CityDto City { get; set; }
-        public IList<CargoDto> OriginCargos { get; set; }
-        public IList<CargoDto> DestinationCargos { get; set; }
+      
+        public string CityName { get; set; } 
     }
 }
