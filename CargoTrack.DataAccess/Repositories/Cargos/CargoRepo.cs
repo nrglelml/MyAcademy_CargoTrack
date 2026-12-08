@@ -22,3 +22,4 @@ namespace CargoTrack.DataAccess.Repositories.Cargos
                 .FirstOrDefaultAsync(c => c.TrackCode == trackCode);
         }
     }
+}

@@ -1,9 +1,4 @@
-﻿using CargoTrack.DTO.DTOs.Cargos;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using CargoTrack.DTO.DTOs.CargoDtos;
 
 namespace CargoTrack.Business.Services.Cargos
 {

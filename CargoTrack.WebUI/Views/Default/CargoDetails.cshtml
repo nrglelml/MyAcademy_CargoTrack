@@ -1,8 +1,7 @@
-﻿@using CargoTrack.Entity.Entities
-@model Cargo
+﻿@model CargoTrackingDto
 @{
     ViewData["Title"] = "CargoDetails";
-    Layout = "~/Views/UILayout/Index.cshtml";
+    Layout = "~/Views/Shared/_UILayout.cshtml";
 }
 
 <!-- Header Section -->
@@ -55,8 +54,8 @@
                         <div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center mb-2 text-primary-container">
                             <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">location_on</span>
                         </div>
-                        <span class="font-semibold text-on-background">@Model.OriginBranch.City.Name</span>
-                        <span class="text-xs text-outline">@Model.OriginBranch.Name</span>
+                        <span class="font-semibold text-on-background">@Model.OriginBranchCityName</span>
+                        <span class="text-xs text-outline">@Model.OriginBranchName</span>
                     </div>
                     <div class="flex-grow flex items-center px-2">
                         <div class="w-2 h-2 rounded-full bg-outline-variant"></div>
@@ -71,8 +70,8 @@
                         <div class="w-8 h-8 rounded-full bg-surface-container text-outline flex items-center justify-center mb-2">
                             <span class="material-symbols-outlined text-[18px]">flag</span>
                         </div>
-                        <span class="font-semibold text-on-background">@Model.DestinationBranch.City.Name</span>
-                        <span class="text-xs text-outline">@Model.DestinationBranch.Name</span>
+                        <span class="font-semibold text-on-background">@Model.DestinationBranchCityName</span>
+                        <span class="text-xs text-outline">@Model.DestinationBranchName</span>
                     </div>
                 </div>
             </div>
@@ -85,8 +84,8 @@
                 </div>
                 <div>
                     <p class="font-label-caps text-label-caps text-outline mb-1 uppercase">Gönderici</p>
-                    <p class="font-semibold text-on-background">@Model.Sender.FirstName @Model.Sender.LastName</p>
-                    <p class="text-sm text-on-surface-variant">@Model.OriginBranch.City.Name / @Model.OriginBranch.Name</p>
+                    <p class="font-semibold text-on-background">@Model.MaskedSenderName</p>
+                    <p class="text-sm text-on-surface-variant">@Model.OriginBranchCityName / @Model.OriginBranchName</p>
                 </div>
             </div>
             <div class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/30 p-5 flex items-center gap-4">
@@ -95,8 +94,8 @@
                 </div>
                 <div>
                     <p class="font-label-caps text-label-caps text-outline mb-1 uppercase">Alıcı</p>
-                    <p class="font-semibold text-on-background">@Model.Receiver.FirstName @Model.Receiver.LastName</p>
-                    <p class="text-sm text-on-surface-variant">@Model.DestinationBranch.City.Name / @Model.DestinationBranch.Name</p>
+                    <p class="font-semibold text-on-background">@Model.MaskedReceiverName @Model.MaskedReceiverName</p>
+                    <p class="text-sm text-on-surface-variant">@Model.DestinationBranchCityName / @Model.DestinationBranchName</p>
                 </div>
             </div>
         </div>
@@ -114,11 +113,11 @@
                 </div>
                 <div class="bg-surface rounded-lg p-4">
                     <p class="text-sm text-outline mb-1">Çıkış Şubesi</p>
-                    <p class="font-semibold text-on-background">@Model.OriginBranch.Name</p>
+                    <p class="font-semibold text-on-background">@Model.OriginBranchName</p>
                 </div>
                 <div class="bg-surface rounded-lg p-4">
                     <p class="text-sm text-outline mb-1">Varış Şubesi</p>
-                    <p class="font-semibold text-on-background">@Model.DestinationBranch.Name</p>
+                    <p class="font-semibold text-on-background">@Model.DestinationBranchName</p>
                 </div>
             </div>
         </div>

@@ -1,5 +1,4 @@
-﻿using CargoTrack.DTO.DTOs.Cargos;
-using CargoTrack.DTO.DTOs.CityDtos;
+﻿using CargoTrack.DTO.DTOs.CityDtos;
 
 namespace CargoTrack.DTO.DTOs.BranchDtos
 {

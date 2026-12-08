@@ -1,11 +1,6 @@
 ﻿using CargoTrack.Entity.Entities.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace CargoTrack.DTO.DTOs.Cargos
+namespace CargoTrack.DTO.DTOs.CargoDtos
 {
     /// <summary>Giriş gerektirmeyen takip ekranı için; kişisel veriler maskelenir.</summary>
     public class CargoTrackingDto

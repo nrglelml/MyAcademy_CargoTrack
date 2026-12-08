@@ -1,0 +1,9 @@
+﻿@{
+    ViewData["Title"] = "Sunucu Hatası";
+    Layout = "~/Views/Shared/_UILayout.cshtml";
+    ViewData["ErrorIcon"] = "report";
+    ViewData["ErrorCode"] = "500";
+    ViewData["ErrorHeading"] = "Beklenmeyen bir hata oluştu";
+    ViewData["ErrorMessage"] = "İsteğinizi işlerken bir sorun yaşandı. Lütfen biraz sonra tekrar deneyin.";
+}
+<partial name="_ErrorCard" view-data="ViewData" />

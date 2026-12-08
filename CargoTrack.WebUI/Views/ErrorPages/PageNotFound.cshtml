@@ -1,0 +1,9 @@
+﻿@{
+    ViewData["Title"] = "Sayfa Bulunamadı";
+    Layout = "~/Views/Shared/_UILayout.cshtml";
+    ViewData["ErrorIcon"] = "travel_explore";
+    ViewData["ErrorCode"] = "404";
+    ViewData["ErrorHeading"] = "Aradığınız sayfa bulunamadı";
+    ViewData["ErrorMessage"] = "Sayfa taşınmış veya hiç var olmamış olabilir. Adresi kontrol edip tekrar deneyin.";
+}
+<partial name="_ErrorCard" view-data="ViewData" />

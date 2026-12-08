@@ -1,4 +1,4 @@
-﻿using CargoTrack.DTO.DTOs.Cargos;
+﻿using CargoTrack.DTO.DTOs.CargoDtos;
 using CargoTrack.Entity.Entities;
 using Mapster;
 
