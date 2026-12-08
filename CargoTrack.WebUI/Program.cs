@@ -3,6 +3,7 @@ using CargoTrack.Business.Services.Abouts;
 using CargoTrack.Business.Services.Branches;
 using CargoTrack.Business.Services.Cargos;
 using CargoTrack.Business.Services.Cities;
+using CargoTrack.Business.Services.Users;
 using CargoTrack.DataAccess.Context;
 using CargoTrack.DataAccess.Repositories.Abouts;
 using CargoTrack.DataAccess.Repositories.Branches;
@@ -39,6 +40,7 @@ builder.Services.AddScoped<IAboutService, AboutService>();
 builder.Services.AddScoped<IBranchService, BranchService>();
 builder.Services.AddScoped<ICityService, CityService>();
 builder.Services.AddScoped<ICargoService, CargoService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 
 
