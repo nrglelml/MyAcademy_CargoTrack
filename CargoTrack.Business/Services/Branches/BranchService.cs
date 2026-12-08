@@ -27,7 +27,7 @@ namespace CargoTrack.Business.Services.Branches
 
         public async Task<List<ResultBranchDto>> GetAllAsync()
         {
-            var branches= await _branchRepo.GetAllAsync();
+            var branches = await _branchRepo.GetAllWithCityAsync();
             return branches.Adapt<List<ResultBranchDto>>();
         }
 
