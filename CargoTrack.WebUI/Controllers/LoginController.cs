@@ -47,7 +47,13 @@ namespace CargoTrack.WebUI.Controllers
 
         }
 
-
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("Index", "Default");
+        }
 
     }
 }
