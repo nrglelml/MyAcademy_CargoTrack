@@ -361,3 +361,10 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+
+# appsettings dosyaları
+**/appsettings.json
+**/appsettings.*.jsons
+/CargoTrack.WebUI/appsettings.Development.json
+/CargoTrack.WebUI/appsettings.json
