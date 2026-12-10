@@ -1,11 +1,10 @@
 ﻿namespace CargoTrack.Entity.Entities.Common
 {
-    public class BaseEntity
+    public abstract class BaseEntity
     {
-        public Guid Id { get; set; }
-        public BaseEntity()
-        {
-            Id= Guid.NewGuid();
-        }
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public DateTime CreatedDate { get; set; }
+        public DateTime? UpdatedDate { get; set; }
+        public bool IsDeleted { get; set; }
     }
 }

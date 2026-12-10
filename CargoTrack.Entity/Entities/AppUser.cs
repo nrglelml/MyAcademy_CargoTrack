@@ -3,14 +3,12 @@ namespace CargoTrack.Entity.Entities
 {
    public class AppUser : IdentityUser<Guid>
     {
-        public string FirstName { get; set; }
-
-        public string LastName { get; set; }
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
 
         //Navigation Properties
-        public IList<Cargo> SentCargos { get; set; }
-        public IList<Cargo> ReceivedCargos { get; set; }
-        public IList<Address> Addresses { get; set; }
-
+        // Müşteri hesabıysa Customer, personelse Employee dolu olur
+        public Customer? Customer { get; set; }
+        public Employee? Employee { get; set; }
     }
 }

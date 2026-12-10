@@ -4,13 +4,15 @@ namespace CargoTrack.Entity.Entities
 {
     public class Address:BaseEntity
     {
-        public string Title { get; set; }  
-        public string City { get; set; }  
-        public string Disrict { get; set; }  
-        public string FullAddress { get; set; }  
-        public Guid UserId { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string District { get; set; } = string.Empty;
+        public string FullAddress { get; set; } = string.Empty;
+        public Guid CityId { get; set; }
+        public Guid CustomerId { get; set; }
+
         //Navigation Properties
-        public AppUser User { get; set; }
+        public City City { get; set; } = null!;
+        public Customer Customer { get; set; } = null!;
 
     }
 }
