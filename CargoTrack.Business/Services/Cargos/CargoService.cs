@@ -17,19 +17,19 @@ namespace CargoTrack.Business.Services.Cargos
                 return null;
 
             var dto = cargo.Adapt<CargoTrackingDto>();
-            //dto.MaskedSenderName = MaskFullName(cargo.Sender);
-           // dto.MaskedReceiverName = MaskFullName(cargo.Receiver);
+            dto.MaskedSenderName = MaskFullName(cargo.Sender);
+            dto.MaskedReceiverName = MaskFullName(cargo.Receiver);
 
             return dto;
         }
 
         /// <summary>"Ayşe Yılmaz" → "Ay** Yı****"</summary>
-        private static string MaskFullName(AppUser? user)
+        private static string MaskFullName(Customer? customer)
         {
-            if (user is null)
+            if (customer is null)
                 return "-";
 
-            return string.Join(" ", MaskWord(user.FirstName), MaskWord(user.LastName)).Trim();
+            return string.Join(" ", MaskWord(customer.FirstName), MaskWord(customer.LastName)).Trim();
         }
 
         private static string MaskWord(string? word)
