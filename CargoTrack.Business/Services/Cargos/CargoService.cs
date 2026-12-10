@@ -17,8 +17,8 @@ namespace CargoTrack.Business.Services.Cargos
                 return null;
 
             var dto = cargo.Adapt<CargoTrackingDto>();
-            dto.MaskedSenderName = MaskFullName(cargo.Sender);
-            dto.MaskedReceiverName = MaskFullName(cargo.Receiver);
+            //dto.MaskedSenderName = MaskFullName(cargo.Sender);
+           // dto.MaskedReceiverName = MaskFullName(cargo.Receiver);
 
             return dto;
         }
