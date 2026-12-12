@@ -3,6 +3,7 @@ using CargoTrack.Business.Services.Abouts;
 using CargoTrack.Business.Services.Branches;
 using CargoTrack.Business.Services.Cargos;
 using CargoTrack.Business.Services.Cities;
+using CargoTrack.Business.Services.Pricing;
 using CargoTrack.Business.Services.Users;
 using FluentValidation;
 using FluentValidation.AspNetCore;
@@ -20,6 +21,8 @@ namespace CargoTrack.Business.Extensions
             services.AddScoped<IBranchService, BranchService>();
             services.AddScoped<ICargoService, CargoService>();
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<ITrackingNumberGenerator, TrackingNumberGenerator>();
+            services.AddScoped<ICargoPricingService, CargoPricingService>();
 
             services.AddFluentValidationAutoValidation()
                     .AddFluentValidationClientsideAdapters()
