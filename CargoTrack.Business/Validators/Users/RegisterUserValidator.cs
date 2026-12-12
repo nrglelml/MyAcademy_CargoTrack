@@ -16,7 +16,8 @@ namespace CargoTrack.Business.Validators.Users
                                             .Matches(x => x.Password).WithMessage("Şifreler birbiriyle uyumlu değil");
             RuleFor(x => x.Email).NotEmpty().WithMessage("Email boş bırakılamaz.")
                                  .EmailAddress().WithMessage("Geçerli bir email adresi girin.");
-
+            RuleFor(x => x.PhoneNumber).NotEmpty().WithMessage("Telefon numarası boş bırakılamaz.")
+                           .Matches(ValidationRules.PhoneNumberPattern).WithMessage(ValidationRules.PhoneNumberMessage);
 
 
         }
