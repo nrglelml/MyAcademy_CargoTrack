@@ -1,0 +1,226 @@
+﻿@model CreateCargoDto
+@{
+    ViewData["Title"] = "Yeni Kargo Kabul";
+    var isAdmin = (bool)(ViewBag.IsAdmin ?? false);
+    var branches = (List<SelectListItem>)ViewBag.Branches;
+}
+
+<h3 class="mb-3">Yeni Kargo Kabul</h3>
+
+<form method="post" asp-action="Create" id="cargoForm">
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="row g-3">
+        @* Şubeler *@
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-header fw-semibold">Güzergah</div>
+                <div class="card-body row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Gönderici Şubesi</label>
+                        @if (isAdmin)
+                        {
+                            <select asp-for="OriginBranchId" asp-items="branches" class="form-select">
+                                <option value="">-- Şube seçin --</option>
+                            </select>
+                        }
+                        else
+                        {
+                            @* Manager için kendi şubesi; servis de ayrıca zorlar *@
+                            <input type="hidden" asp-for="OriginBranchId" />
+                            <input type="text" class="form-control" value="@ViewBag.OwnBranchName" readonly />
+                        }
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Varış Şubesi</label>
+                        <select asp-for="DestinationBranchId" asp-items="branches" class="form-select">
+                            <option value="">-- Şube seçin --</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* Gönderici *@
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header fw-semibold">Gönderici</div>
+                <div class="card-body row g-2">
+                    <div class="col-12">
+                        <label class="form-label small">Telefon</label>
+                        <input asp-for="SenderPhoneNumber" class="form-control" placeholder="05321234567" />
+                        <div class="form-text">Kayıtlı müşteriyse telefonla eşleştirilir.</div>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">Ad</label>
+                        <input asp-for="SenderFirstName" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">Soyad</label>
+                        <input asp-for="SenderLastName" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small">E-posta (isteğe bağlı)</label>
+                        <input asp-for="SenderEmail" class="form-control" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* Alıcı *@
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header fw-semibold">Alıcı</div>
+                <div class="card-body row g-2">
+                    <div class="col-12">
+                        <label class="form-label small">Telefon</label>
+                        <input asp-for="ReceiverPhoneNumber" class="form-control" placeholder="05321234567" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">Ad</label>
+                        <input asp-for="ReceiverFirstName" class="form-control" />
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small">Soyad</label>
+                        <input asp-for="ReceiverLastName" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small">E-posta (isteğe bağlı)</label>
+                        <input asp-for="ReceiverEmail" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small">Teslimat Adresi</label>
+                        <textarea asp-for="ReceiverAddress" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* Gönderi bilgileri *@
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header fw-semibold">Gönderi</div>
+                <div class="card-body row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label small">Gönderi Tipi</label>
+                        <select asp-for="CargoType" asp-items="Html.GetEnumSelectList<CargoType>()" class="form-select"></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Teslimat Tipi</label>
+                        <select asp-for="DeliveryType" asp-items="Html.GetEnumSelectList<DeliveryType>()" class="form-select"></select>
+                    </div>
+
+                    @* Ondalık değerler Türkçe yazılır: 2,5 *@
+                    <div class="col-md-3">
+                        <label class="form-label small">Ağırlık (kg)</label>
+                        <input asp-for="Weight" type="text" inputmode="decimal" value="@(Model.Weight > 0 ? Model.Weight.ToString() : "")" class="form-control" placeholder="2,5" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">En (cm)</label>
+                        <input asp-for="Width" type="text" inputmode="decimal" value="@(Model.Width > 0 ? Model.Width.ToString() : "")" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Boy (cm)</label>
+                        <input asp-for="Length" type="text" inputmode="decimal" value="@(Model.Length > 0 ? Model.Length.ToString() : "")" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Yükseklik (cm)</label>
+                        <input asp-for="Height" type="text" inputmode="decimal" value="@(Model.Height > 0 ? Model.Height.ToString() : "")" class="form-control" />
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label small d-block">Ek Hizmetler</label>
+                        @foreach (var service in Enum.GetValues<AdditionalService>().Where(s => s != AdditionalService.None))
+                        {
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="AdditionalServices"
+                                       value="@service" id="svc-@service"
+                                       checked="@Model.AdditionalServices.Contains(service)" />
+                                <label class="form-check-label" for="svc-@service">@service.GetDisplayName()</label>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label small">Not (isteğe bağlı)</label>
+                        <input asp-for="Note" class="form-control" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* Fiyat önizleme *@
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header fw-semibold">Ücret</div>
+                <div class="card-body">
+                    <button type="button" id="btnCalculate" class="btn btn-outline-primary w-100 mb-3">Ücreti Hesapla</button>
+                    <div id="quoteResult" class="small text-muted">Şube ve ölçüleri girip hesaplayın.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button type="submit" class="btn btn-dark px-4">Kargoyu Kabul Et</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        document.getElementById('btnCalculate').addEventListener('click', async () => {
+            const form = document.getElementById('cargoForm');
+            const box = document.getElementById('quoteResult');
+            box.textContent = 'Hesaplanıyor...';
+
+            const response = await fetch('@Url.Action("CalculatePrice")', { method: 'POST', body: new FormData(form) });
+            const data = await response.json();
+            box.replaceChildren();
+
+            if (!response.ok) {
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-danger mb-0';
+                alert.innerText = data.errors.join('\n');
+                box.appendChild(alert);
+                return;
+            }
+
+            const rows = [
+                ['Mesafe', data.distanceType],
+                ['Desi', data.desi],
+                ['Ücretlendirilen ağırlık', data.chargeableWeight + ' kg/desi'],
+                ['Baz ücret', data.basePrice],
+                ['Ek ağırlık', data.extraWeightPrice],
+                ['Ek hizmetler', data.additionalServicesPrice],
+                ['Tahmini teslim', data.estimatedDeliveryDate + ' (' + data.estimatedDeliveryDays + ' iş günü)']
+            ];
+
+            const table = document.createElement('table');
+            table.className = 'table table-sm mb-2';
+            for (const [label, value] of rows) {
+                const tr = table.insertRow();
+                tr.insertCell().textContent = label;
+                const td = tr.insertCell();
+                td.className = 'text-end';
+                td.textContent = value;
+            }
+            box.appendChild(table);
+
+            const total = document.createElement('div');
+            total.className = 'fs-4 fw-bold text-end text-dark';
+            total.textContent = data.totalPrice;
+            box.appendChild(total);
+        });
+    </script>
+}

@@ -1,17 +1,33 @@
-﻿
-@{
-    Layout = null;
+﻿@{
+    ViewData["Title"] = "Panel";
 }
 
-<!DOCTYPE html>
+<h3 class="mb-4">Şube Paneli</h3>
 
-<html>
-<head>
-    <meta name="viewport" content="width=device-width" />
-    <title>Index</title>
-</head>
-<body>
-
-    <h1>Manager Rolüne Sahip Kullanıcı Dashboard</h1>
-</body>
-</html>
+<div class="row g-3">
+    <div class="col-md-4">
+        <a asp-controller="Cargo" asp-action="Create" class="card text-decoration-none text-dark h-100">
+            <div class="card-body">
+                <h5 class="card-title">Yeni Kargo Kabul</h5>
+                <p class="card-text small text-muted mb-0">Gişeden gelen kargoyu kaydet, ücretini hesapla.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Cargo" asp-action="Index" class="card text-decoration-none text-dark h-100">
+            <div class="card-body">
+                <h5 class="card-title">Şube Kargoları</h5>
+                <p class="card-text small text-muted mb-0">Gelen ve giden kargoları listele, hareket gir.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a asp-controller="Cargo" asp-action="Index" asp-route-Direction="Incoming" asp-route-Status="OutForDelivery"
+           class="card text-decoration-none text-dark h-100">
+            <div class="card-body">
+                <h5 class="card-title">Dağıtımdakiler</h5>
+                <p class="card-text small text-muted mb-0">Teslimat kodu doğrula veya başarısız teslimat gir.</p>
+            </div>
+        </a>
+    </div>
+</div>

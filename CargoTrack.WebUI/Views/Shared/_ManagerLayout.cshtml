@@ -1,0 +1,81 @@
+﻿@using CargoTrack.Entity.Entities.Enums
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CargoTrack Şube Paneli</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body class="bg-light">
+    @{
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+        var action = ViewContext.RouteData.Values["action"]?.ToString();
+        var status = Context.Request.Query["Status"].ToString();
+        bool IsActive(string c, string a) => controller == c && action == a;
+    }
+
+    <nav class="navbar navbar-expand-md navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" asp-area="Manager" asp-controller="Dashboard" asp-action="Index">CargoTrack · Şube Paneli</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#managerNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="managerNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link @(IsActive("Dashboard", "Index") ? "active" : "")"
+                           asp-area="Manager" asp-controller="Dashboard" asp-action="Index">Panel</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(IsActive("Cargo", "Index") && status != nameof(CargoStatus.OutForDelivery) ? "active" : "")"
+                           asp-area="Manager" asp-controller="Cargo" asp-action="Index">Şube Kargoları</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(IsActive("Cargo", "Index") && status == nameof(CargoStatus.OutForDelivery) ? "active" : "")"
+                           asp-area="Manager" asp-controller="Cargo" asp-action="Index"
+                           asp-route-Direction="Incoming" asp-route-Status="OutForDelivery">Dağıtımdakiler</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(IsActive("Cargo", "Create") ? "active" : "")"
+                           asp-area="Manager" asp-controller="Cargo" asp-action="Create">Yeni Kargo Kabul</a>
+                    </li>
+                </ul>
+                <form method="post" asp-area="" asp-controller="Login" asp-action="Logout" class="d-flex align-items-center gap-2">
+                    <span class="text-white-50 small">@User.Identity?.Name</span>
+                    <button type="submit" class="btn btn-sm btn-outline-light">Çıkış Yap</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container pb-5">
+        @if (TempData["success"] is string success)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @success
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["info"] is string info)
+        {
+            <div class="alert alert-info alert-dismissible fade show">
+                @info
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["error"] is string error)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                @error
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

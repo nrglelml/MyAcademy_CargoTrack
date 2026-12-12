@@ -15,7 +15,9 @@ using CargoTrack.WebUI.Filters;
 using CargoTrack.WebUI.Services;
 using FluentValidation;
 using FluentValidation.AspNetCore;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -70,6 +72,14 @@ if (!app.Environment.IsDevelopment())
 
 // 404, 403 vb. durum kodlarında ilgili hata sayfası
 app.UseStatusCodePagesWithReExecute("/ErrorPages/Status/{0}");
+
+var turkish = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(turkish),
+    SupportedCultures = [turkish],
+    SupportedUICultures = [turkish]
+});
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();

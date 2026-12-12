@@ -1,0 +1,104 @@
+﻿@model ManagerCargoListViewModel
+@{
+    ViewData["Title"] = "Şube Kargoları";
+    var filter = Model.Filter;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Şube Kargoları</h3>
+    <a asp-action="Create" class="btn btn-dark">+ Yeni Kargo Kabul</a>
+</div>
+
+@* Yön sekmeleri: diğer filtreler korunur *@
+<ul class="nav nav-tabs mb-3">
+    @foreach (var direction in Enum.GetValues<CargoDirection>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(filter.Direction == direction ? "active" : "")"
+               asp-action="Index"
+               asp-route-Direction="@direction"
+               asp-route-Status="@filter.Status"
+               asp-route-Search="@filter.Search"
+               asp-route-OnlyDelayed="@filter.OnlyDelayed">@direction.GetDisplayName()</a>
+        </li>
+    }
+</ul>
+
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+    <input type="hidden" name="Direction" value="@filter.Direction" />
+    <div class="col-md-4">
+        <label class="form-label small">Ara</label>
+        <input type="text" name="Search" value="@filter.Search" class="form-control"
+               placeholder="Takip no, ad soyad veya telefon" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small">Durum</label>
+        <select name="Status" class="form-select">
+            <option value="">Tümü</option>
+            @foreach (var status in Enum.GetValues<CargoStatus>())
+            {
+                <option value="@status" selected="@(filter.Status == status)">@status.GetDisplayName()</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <div class="form-check mt-4">
+            <input class="form-check-input" type="checkbox" name="OnlyDelayed" value="true" id="onlyDelayed"
+                   checked="@filter.OnlyDelayed" />
+            <label class="form-check-label" for="onlyDelayed">Yalnızca gecikenler</label>
+        </div>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-primary flex-fill">Filtrele</button>
+        <a asp-action="Index" asp-route-Direction="@filter.Direction" class="btn btn-outline-secondary">Temizle</a>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Takip No</th>
+                    <th>Durum</th>
+                    <th>Gönderici → Alıcı</th>
+                    <th>Güzergah</th>
+                    <th>Gönderim</th>
+                    <th>Tahmini Teslim</th>
+                    <th class="text-end">Ücret</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Page.Items.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">Bu filtrelere uyan kargo bulunamadı.</td></tr>
+                }
+                @foreach (var cargo in Model.Page.Items)
+                {
+                    <tr>
+                        <td class="fw-semibold">@cargo.TrackCode</td>
+                        <td>
+                            <span class="badge @CargoStatusUi.BadgeClass(cargo.CargoStatus)">@cargo.CargoStatus.GetDisplayName()</span>
+                            @if (cargo.IsDelayed)
+                            {
+                                <span class="badge bg-danger">Gecikmede</span>
+                            }
+                        </td>
+                        <td class="small">@cargo.SenderFullName<br /><span class="text-muted">→ @cargo.ReceiverFullName</span></td>
+                        <td class="small">@cargo.OriginBranchName<br /><span class="text-muted">→ @cargo.DestinationBranchName</span></td>
+                        <td class="small">@cargo.ShipmentDate.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="small @(cargo.IsDelayed ? "text-danger fw-semibold" : "")">@cargo.EstimatedDeliveryDate.ToString("dd.MM.yyyy")</td>
+                        <td class="text-end">@cargo.Price.ToString("C2")</td>
+                        <td class="text-end">
+                            <a asp-action="Detail" asp-route-id="@cargo.Id" class="btn btn-sm btn-outline-dark">Detay</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer bg-white">
+        <partial name="_Pagination" model="PaginationModel.From(Model.Page)" />
+    </div>
+</div>
