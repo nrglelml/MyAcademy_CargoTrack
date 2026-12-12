@@ -1,5 +1,6 @@
 ﻿using CargoTrack.Business.Mappings;
 using CargoTrack.Business.Services.Abouts;
+using CargoTrack.Business.Services.AuditLogs;
 using CargoTrack.Business.Services.Branches;
 using CargoTrack.Business.Services.Cargos;
 using CargoTrack.Business.Services.Cities;
@@ -23,6 +24,9 @@ namespace CargoTrack.Business.Extensions
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ITrackingNumberGenerator, TrackingNumberGenerator>();
             services.AddScoped<ICargoPricingService, CargoPricingService>();
+            services.AddScoped<ICargoAccessGuard, CargoAccessGuard>();
+            services.AddScoped<ICargoWorkflowService, CargoWorkflowService>();
+            services.AddScoped<IAuditLogService, AuditLogService>();
 
             services.AddFluentValidationAutoValidation()
                     .AddFluentValidationClientsideAdapters()

@@ -25,10 +25,15 @@
         </div>
 
         <div class="row col-12">
-            <div class="form-group">
+            <div class="form-group col-6">
                 <label>Email</label>
                 <input type="text" asp-for="Email" class="form-control" />
                 <span class="text-danger" asp-validation-for="Email"></span>
+            </div>
+            <div class="form-group col-6">
+                <label>Telefon</label>
+                <input type="tel" asp-for="PhoneNumber" class="form-control" placeholder="05321234567" />
+                <span class="text-danger" asp-validation-for="PhoneNumber"></span>
             </div>
         </div>
         <div class="row col-12">

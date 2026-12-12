@@ -1,5 +1,7 @@
-﻿using CargoTrack.Business.Services.Users;
+﻿using CargoTrack.Business.Exceptions;
+using CargoTrack.Business.Services.Users;
 using CargoTrack.DTO.DTOs.UserDtos;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CargoTrack.WebUI.Controllers
@@ -19,7 +21,17 @@ namespace CargoTrack.WebUI.Controllers
                 return View(registerUserDto);
             }
 
-            var result = await _userService.RegisterAsync(registerUserDto);
+            IdentityResult result;
+            try
+            {
+                result = await _userService.RegisterAsync(registerUserDto);
+            }
+            catch (BusinessRuleException ex)
+            {
+                
+                ModelState.AddModelError(string.Empty, ex.Message);
+                return View(registerUserDto);
+            }
 
             if (!result.Succeeded)
             {
