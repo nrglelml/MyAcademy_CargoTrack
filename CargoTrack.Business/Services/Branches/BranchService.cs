@@ -1,9 +1,9 @@
-﻿using CargoTrack.DataAccess.Repositories.Branches;
+﻿using CargoTrack.Business.Exceptions;
+using CargoTrack.DataAccess.Repositories.Branches;
 using CargoTrack.DataAccess.UnitOfWorks;
 using CargoTrack.DTO.DTOs.BranchDtos;
 using CargoTrack.Entity.Entities;
 using Mapster;
-using System.ComponentModel.DataAnnotations;
 
 namespace CargoTrack.Business.Services.Branches
 {
@@ -21,7 +21,7 @@ namespace CargoTrack.Business.Services.Branches
             var branch = await  _branchRepo.GetByIdAsync(id);
             if (branch is null)
             {
-                throw new ValidationException("Branch not found");
+                throw new NotFoundException("Şube bulunamadı.");
             }
             _branchRepo.Remove(branch);           // soft delete
             await _unitOfWork.SaveChangesAsync();
@@ -38,7 +38,7 @@ namespace CargoTrack.Business.Services.Branches
             var branch=await _branchRepo.GetByIdAsync(id);
             if (branch is null)
             {
-                throw new ValidationException("Branch not found");
+                throw new NotFoundException("Şube bulunamadı.");
             }
             return branch.Adapt<UpdateBranchDto>();
         }
@@ -48,7 +48,7 @@ namespace CargoTrack.Business.Services.Branches
             var branch = await _branchRepo.GetByIdAsync(updateBranchDto.Id);
             if (branch is null)
             {
-                throw new ValidationException("Branch not found");
+                throw new NotFoundException("Şube bulunamadı.");
             }
             updateBranchDto.Adapt(branch);
             await _unitOfWork.SaveChangesAsync();

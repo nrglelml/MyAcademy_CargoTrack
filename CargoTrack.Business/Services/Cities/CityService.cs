@@ -1,10 +1,9 @@
-﻿using CargoTrack.DataAccess.Repositories.Cities;
+﻿using CargoTrack.Business.Exceptions;
+using CargoTrack.DataAccess.Repositories.Cities;
 using CargoTrack.DataAccess.UnitOfWorks;
-using CargoTrack.DTO.DTOs.BranchDtos;
 using CargoTrack.DTO.DTOs.CityDtos;
 using CargoTrack.Entity.Entities;
 using Mapster;
-using System.ComponentModel.DataAnnotations;
 
 namespace CargoTrack.Business.Services.Cities
 {
@@ -21,10 +20,10 @@ namespace CargoTrack.Business.Services.Cities
             var city = await _cityRepo.GetByIdAsync(id);
             if (city is null)
             {
-                throw new ValidationException("City Not Found");
+                throw new NotFoundException("Şehir bulunamadı.");
             }
 
-            _cityRepo.Remove(city);
+                _cityRepo.Remove(city);
             await _unitOfWork.SaveChangesAsync();
         }
 
@@ -39,7 +38,7 @@ namespace CargoTrack.Business.Services.Cities
             var city = await _cityRepo.GetByIdAsync(id);
             if (city is null)
             {
-                throw new ValidationException("City Not Found");
+                throw new NotFoundException("Şehir bulunamadı.");
             }
 
             return city.Adapt<UpdateCityDto>();
@@ -50,7 +49,7 @@ namespace CargoTrack.Business.Services.Cities
             var city= await _cityRepo.GetByIdAsync(updateCityDto.Id);
             if (city is null)
             {
-                throw new ValidationException("City not found");
+                throw new NotFoundException("Şehir bulunamadı.");
             }
             updateCityDto.Adapt(city);
             await _unitOfWork.SaveChangesAsync();

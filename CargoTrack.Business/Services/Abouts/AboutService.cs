@@ -1,9 +1,9 @@
-﻿using CargoTrack.DataAccess.Repositories.Abouts;
+﻿using CargoTrack.Business.Exceptions;
+using CargoTrack.DataAccess.Repositories.Abouts;
 using CargoTrack.DataAccess.UnitOfWorks;
 using CargoTrack.DTO.DTOs.AboutDtos;
 using CargoTrack.Entity.Entities;
 using Mapster;
-using System.ComponentModel.DataAnnotations;
 
 namespace CargoTrack.Business.Services.Abouts
 {
@@ -21,7 +21,7 @@ namespace CargoTrack.Business.Services.Abouts
             var about=await _aboutRepo.GetByIdAsync(id);
             if (about is null)
             {
-                throw new ValidationException("About not found");
+                throw new NotFoundException("Hakkımızda kaydı bulunamadı.");
             }
            _aboutRepo.Remove(about);
             await _unitOfWork.SaveChangesAsync();
@@ -38,7 +38,7 @@ namespace CargoTrack.Business.Services.Abouts
             var about = await _aboutRepo.GetByIdAsync(id);
             if (about is null)
             {
-                throw new ValidationException("About not found");
+                throw new NotFoundException("Hakkımızda kaydı bulunamadı.");
             }
             return about.Adapt<UpdateAboutDto>();
         }
@@ -54,7 +54,7 @@ namespace CargoTrack.Business.Services.Abouts
             var about = await _aboutRepo.GetByIdAsync(updateAboutDto.Id);
             if (about is null)
             {
-                throw new ValidationException("About not found");
+                throw new NotFoundException("Hakkımızda kaydı bulunamadı.");
             }
             updateAboutDto.Adapt(about);
             await _unitOfWork.SaveChangesAsync();
