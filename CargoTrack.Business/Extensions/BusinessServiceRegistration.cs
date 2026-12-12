@@ -1,0 +1,33 @@
+﻿using CargoTrack.Business.Mappings;
+using CargoTrack.Business.Services.Abouts;
+using CargoTrack.Business.Services.Branches;
+using CargoTrack.Business.Services.Cargos;
+using CargoTrack.Business.Services.Cities;
+using CargoTrack.Business.Services.Users;
+using FluentValidation;
+using FluentValidation.AspNetCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CargoTrack.Business.Extensions
+{
+    public static class BusinessServiceRegistration
+    {
+        // Servisleri, FluentValidation kurallarını ve Mapster ayarlarını kaydeder
+        public static IServiceCollection AddBusiness(this IServiceCollection services)
+        {
+            services.AddScoped<IAboutService, AboutService>();
+            services.AddScoped<ICityService, CityService>();
+            services.AddScoped<IBranchService, BranchService>();
+            services.AddScoped<ICargoService, CargoService>();
+            services.AddScoped<IUserService, UserService>();
+
+            services.AddFluentValidationAutoValidation()
+                    .AddFluentValidationClientsideAdapters()
+                    .AddValidatorsFromAssembly(typeof(BusinessAssembly).Assembly);
+
+            MapsterConfig.RegisterMappings();
+
+            return services;
+        }
+    }
+}
