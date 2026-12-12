@@ -1,0 +1,10 @@
+﻿@model string
+@{
+    ViewData["Title"] = "İşlem Gerçekleştirilemedi";
+    Layout = "~/Views/Shared/_UILayout.cshtml";
+    ViewData["ErrorIcon"] = "warning";
+    ViewData["ErrorCode"] = "İşlem Reddedildi";
+    ViewData["ErrorHeading"] = "Bu işlem gerçekleştirilemedi";
+    ViewData["ErrorMessage"] = Model;
+}
+<partial name="_ErrorCard" view-data="ViewData" />

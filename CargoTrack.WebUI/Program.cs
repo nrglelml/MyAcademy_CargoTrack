@@ -5,11 +5,14 @@ using CargoTrack.Business.Services.Abouts;
 using CargoTrack.Business.Services.Branches;
 using CargoTrack.Business.Services.Cargos;
 using CargoTrack.Business.Services.Cities;
+using CargoTrack.Business.Services.CurrentUsers;
 using CargoTrack.Business.Services.Users;
 using CargoTrack.DataAccess.Context;
 using CargoTrack.DataAccess.Extensions;
 using CargoTrack.DataAccess.Seed;
 using CargoTrack.Entity.Entities;
+using CargoTrack.WebUI.Filters;
+using CargoTrack.WebUI.Services;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +36,8 @@ builder.Services.AddDataAccess(builder.Configuration.GetConnectionString("Defaul
 //Services
 builder.Services.AddBusiness();
 
-
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 builder.Services.AddIdentity<AppUser, AppRole>().AddEntityFrameworkStores<AppDbContext>();
 
@@ -47,8 +51,11 @@ builder.Services.ConfigureApplicationCookie(config =>
 });
 
 
-builder.Services.AddControllersWithViews();
-
+builder.Services.AddControllersWithViews(options =>
+{
+    // NotFound / Forbidden / BusinessRule hatalarını ilgili hata sayfasına çevirir
+    options.Filters.Add<BusinessExceptionFilter>();
+});
 MapsterConfig.RegisterMappings();
 
 var app = builder.Build();
