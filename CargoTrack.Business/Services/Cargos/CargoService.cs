@@ -1,6 +1,7 @@
 ﻿using CargoTrack.Business.Exceptions;
 using CargoTrack.Business.Services.AuditLogs;
 using CargoTrack.Business.Services.Pricing;
+using CargoTrack.DataAccess.Common;
 using CargoTrack.DataAccess.Repositories.CargoMovements;
 using CargoTrack.DataAccess.Repositories.Cargos;
 using CargoTrack.DataAccess.Repositories.Customers;
@@ -17,8 +18,8 @@ namespace CargoTrack.Business.Services.Cargos
                               ICustomerRepo _customerRepo,
                               ICargoMovementRepo _movementRepo,
                               ICargoPricingService _pricingService,
-                              ITrackingNumberGenerator _trackingNumberGenerator,
-                              ICargoAccessGuard _accessGuard,
+                              ITrackingNumberGeneratorService _trackingNumberGenerator,
+                              ICargoAccessGuardService _accessGuard,
                               IAuditLogService _auditLogService,
                               IUnitOfWork _unitOfWork) : ICargoService
     {
@@ -168,5 +169,33 @@ namespace CargoTrack.Business.Services.Cargos
             return customer.Id;
         }
 
+        public async Task<PagedResult<ResultCargoDto>> GetListAsync(CargoListFilterDto filter)
+        {
+            var (branchId, customerId) = await _accessGuard.GetListScopeAsync(filter.BranchId);
+
+            var page = await _cargoRepo.GetPagedListAsync(new CargoListQuery
+            {
+                BranchId = branchId,
+                CustomerId = customerId,
+                Direction = filter.Direction,
+                Statuses = filter.Status is { } status ? [status] : [],
+                Search = filter.Search,
+                OnlyDelayed = filter.OnlyDelayed,
+                Today = DateTime.Today,
+                PageNumber = filter.PageNumber,
+                PageSize = filter.PageSize
+            });
+
+            return page.Map(c => c.Adapt<ResultCargoDto>());
+        }
+
+        public async Task<CargoDetailDto> GetDetailAsync(Guid id)
+        {
+            var cargo = await _cargoRepo.GetDetailByIdAsync(id)
+                        ?? throw new NotFoundException("Kargo", id);
+
+            await _accessGuard.EnsureCanViewAsync(cargo);
+            return cargo.Adapt<CargoDetailDto>();
+        }
     }
 }

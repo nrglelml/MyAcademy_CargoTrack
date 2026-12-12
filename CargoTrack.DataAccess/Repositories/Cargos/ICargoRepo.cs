@@ -1,4 +1,5 @@
-﻿using CargoTrack.DataAccess.Repositories.GenericRepositories;
+﻿using CargoTrack.DataAccess.Common;
+using CargoTrack.DataAccess.Repositories.GenericRepositories;
 using CargoTrack.Entity.Entities;
 
 namespace CargoTrack.DataAccess.Repositories.Cargos
@@ -11,5 +12,7 @@ namespace CargoTrack.DataAccess.Repositories.Cargos
         Task<Cargo?> GetDetailByIdAsync(Guid id);
 
         Task<bool> TrackCodeExistsAsync(string trackCode);
+        // Filtreli ve sayfalı liste (gönderici, alıcı ve şubelerle birlikte)
+        Task<PagedResult<Cargo>> GetPagedListAsync(CargoListQuery query);
     }
 }

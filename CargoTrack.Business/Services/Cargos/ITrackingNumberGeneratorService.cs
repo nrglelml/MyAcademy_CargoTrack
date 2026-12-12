@@ -1,6 +1,6 @@
 ﻿namespace CargoTrack.Business.Services.Cargos
 {
-    public interface ITrackingNumberGenerator
+    public interface ITrackingNumberGeneratorService
     {
         Task<string> GenerateAsync();
     }

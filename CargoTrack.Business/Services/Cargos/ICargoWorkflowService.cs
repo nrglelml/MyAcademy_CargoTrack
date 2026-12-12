@@ -7,7 +7,8 @@ namespace CargoTrack.Business.Services.Cargos
     {
         Task<IReadOnlyList<CargoStatus>> GetAllowedNextStatusesAsync(Guid cargoId);
 
-        Task ChangeStatusAsync(ChangeCargoStatusDto dto);
+        // Dağıtıma çıkışta üretilen teslimat kodunu döner (SMS gönderimi simülasyonu için), diğer durumlarda null
+        Task<string?> ChangeStatusAsync(ChangeCargoStatusDto dto);
 
         Task DeliverAsync(DeliverCargoDto dto);
 

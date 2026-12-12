@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 
 namespace CargoTrack.Business.Services.Cargos
 {
-    public class TrackingNumberGenerator(ICargoRepo _cargoRepo) : ITrackingNumberGenerator
+    public class TrackingNumberGeneratorService(ICargoRepo _cargoRepo) : ITrackingNumberGeneratorService
     {
         // MYC-2026-849251 formatında, veritabanında olmayan bir numara üretir
 

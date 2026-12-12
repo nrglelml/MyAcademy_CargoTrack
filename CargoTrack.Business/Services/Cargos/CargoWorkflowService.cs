@@ -22,7 +22,7 @@ namespace CargoTrack.Business.Services.Cargos
                                      ITransferCenterRepo _transferCenterRepo,
                                      IDeliveryRepo _deliveryRepo,
                                      IDeliveryExceptionRepo _deliveryExceptionRepo,
-                                     ICargoAccessGuard _accessGuard,
+                                     ICargoAccessGuardService _accessGuard,
                                      ICurrentUserService _currentUser,
                                      IAuditLogService _auditLogService,
                                      IUnitOfWork _unitOfWork) : ICargoWorkflowService
@@ -39,7 +39,7 @@ namespace CargoTrack.Business.Services.Cargos
                 .ToList();
         }
 
-        public async Task ChangeStatusAsync(ChangeCargoStatusDto dto)
+        public async Task<string?> ChangeStatusAsync(ChangeCargoStatusDto dto)
         {
             var cargo = await GetCargoForOperationAsync(dto.CargoId);
 
@@ -93,6 +93,7 @@ namespace CargoTrack.Business.Services.Cargos
 
             await ApplyStatusChangeAsync(cargo, dto.NewStatus, branchId, transferCenterId, dto.Description, DateTime.Now);
             await _unitOfWork.SaveChangesAsync();
+            return dto.NewStatus == CargoStatus.OutForDelivery ? cargo.DeliveryCode : null;
         }
         // Teslimat kodu doğrulanır, Delivery kaydı oluşturulur
         public async Task DeliverAsync(DeliverCargoDto dto)
