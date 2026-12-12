@@ -23,7 +23,7 @@ namespace CargoTrack.Business.Services.Cargos
             return dto;
         }
 
-        /// <summary>"Ayşe Yılmaz" → "Ay** Yı****"</summary>
+        // "Ayşe Yılmaz" → "Ay** Yı****"
         private static string MaskFullName(Customer? customer)
         {
             if (customer is null)
