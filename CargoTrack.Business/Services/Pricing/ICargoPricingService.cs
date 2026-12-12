@@ -1,0 +1,9 @@
+﻿using CargoTrack.DTO.DTOs.Cargos;
+
+namespace CargoTrack.Business.Services.Pricing
+{
+    public interface ICargoPricingService
+    {
+        Task<CargoPriceQuoteDto> CalculateAsync(CalculatePriceDto request, DateTime? shipmentDate = null);
+    }
+}
