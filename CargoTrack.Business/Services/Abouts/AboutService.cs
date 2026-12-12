@@ -1,4 +1,5 @@
 ﻿using CargoTrack.DataAccess.Repositories.Abouts;
+using CargoTrack.DataAccess.UnitOfWorks;
 using CargoTrack.DTO.DTOs.AboutDtos;
 using CargoTrack.Entity.Entities;
 using Mapster;
@@ -6,12 +7,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CargoTrack.Business.Services.Abouts
 {
-    public class AboutService(IAboutRepo _aboutRepo) : IAboutService
+    public class AboutService(IAboutRepo _aboutRepo, IUnitOfWork _unitOfWork) : IAboutService
     {
         public async Task CreateAsync(CreateAboutDto createAboutDto)
         {
             var about = createAboutDto.Adapt<About>();
-            await _aboutRepo.CreateAsync(about);
+            await _aboutRepo.AddAsync(about);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(Guid id)
@@ -21,8 +23,8 @@ namespace CargoTrack.Business.Services.Abouts
             {
                 throw new ValidationException("About not found");
             }
-            await _aboutRepo.DeleteAsync(about);
-
+           _aboutRepo.Remove(about);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task<List<ResultAboutDto>> GetAllAsync()
@@ -49,8 +51,13 @@ namespace CargoTrack.Business.Services.Abouts
 
         public async Task UpdateAsync(UpdateAboutDto updateAboutDto)
         {
-            var about = updateAboutDto.Adapt<About>();
-            await _aboutRepo.UpdateAsync(about);
+            var about = await _aboutRepo.GetByIdAsync(updateAboutDto.Id);
+            if (about is null)
+            {
+                throw new ValidationException("About not found");
+            }
+            updateAboutDto.Adapt(about);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

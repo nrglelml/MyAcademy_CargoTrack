@@ -1,5 +1,5 @@
 ﻿using CargoTrack.DataAccess.Repositories.Branches;
-using CargoTrack.DTO.DTOs.AboutDtos;
+using CargoTrack.DataAccess.UnitOfWorks;
 using CargoTrack.DTO.DTOs.BranchDtos;
 using CargoTrack.Entity.Entities;
 using Mapster;
@@ -7,12 +7,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CargoTrack.Business.Services.Branches
 {
-    public class BranchService(IBranchRepo _branchRepo) : IBranchService
+    public class BranchService(IBranchRepo _branchRepo, IUnitOfWork _unitOfWork) : IBranchService
     {
         public async Task CreateAsync(CreateBranchDto createBranchDto)
         {
             var branch = createBranchDto.Adapt<Branch>();
-            await _branchRepo.CreateAsync(branch);
+            await _branchRepo.AddAsync(branch);
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task DeleteAsync(Guid id)
@@ -22,7 +23,8 @@ namespace CargoTrack.Business.Services.Branches
             {
                 throw new ValidationException("Branch not found");
             }
-            await _branchRepo.DeleteAsync(branch);
+            _branchRepo.Remove(branch);           // soft delete
+            await _unitOfWork.SaveChangesAsync();
         }
 
         public async Task<List<ResultBranchDto>> GetAllAsync()
@@ -43,8 +45,13 @@ namespace CargoTrack.Business.Services.Branches
 
         public async Task UpdateAsync(UpdateBranchDto updateBranchDto)
         {
-            var branch=updateBranchDto.Adapt<Branch>();
-            await _branchRepo.UpdateAsync(branch);
+            var branch = await _branchRepo.GetByIdAsync(updateBranchDto.Id);
+            if (branch is null)
+            {
+                throw new ValidationException("Branch not found");
+            }
+            updateBranchDto.Adapt(branch);
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }
