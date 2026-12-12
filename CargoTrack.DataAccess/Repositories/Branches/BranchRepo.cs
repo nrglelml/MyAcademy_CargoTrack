@@ -5,12 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CargoTrack.DataAccess.Repositories.Branches
 {
-    public class BranchRepo : GenericRepository<Branch>, IBranchRepo
+    public class BranchRepo(AppDbContext context) : GenericRepository<Branch>(context), IBranchRepo
     {
-        public BranchRepo(AppDbContext context) : base(context)
-        {
-        }
-
+        
         public async Task<List<Branch>> GetAllWithCityAsync()
         {
             return await _context.Branches

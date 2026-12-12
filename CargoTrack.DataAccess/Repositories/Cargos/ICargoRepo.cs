@@ -5,6 +5,11 @@ namespace CargoTrack.DataAccess.Repositories.Cargos
 {
     public interface ICargoRepo : IRepository<Cargo>
     {
+        //Herkese açık takip ekranı; şubeler, gönderici/alıcı ve hareketlerle
         Task<Cargo?> GetByTrackCodeWithDetailsAsync(string trackCode);
+        //Detay ekranı; tüm ilişkilerle (hareketler, teslimat, başarısız denemeler)
+        Task<Cargo?> GetDetailByIdAsync(Guid id);
+
+        Task<bool> TrackCodeExistsAsync(string trackCode);
     }
 }
