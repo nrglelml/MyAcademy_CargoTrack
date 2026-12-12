@@ -16,5 +16,13 @@ namespace CargoTrack.DataAccess.Repositories.Branches
                .OrderBy(b => b.Name)
                .ToListAsync();
         }
+
+        public async Task<Branch?> GetByIdWithCityAsync(Guid id)
+        {
+            return await Table
+          .AsNoTracking()
+          .Include(b => b.City)
+          .FirstOrDefaultAsync(b => b.Id == id);
+        }
     }
 }

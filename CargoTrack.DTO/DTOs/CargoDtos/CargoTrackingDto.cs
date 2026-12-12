@@ -2,8 +2,7 @@
 
 namespace CargoTrack.DTO.DTOs.CargoDtos
 {
-    /// <summary>Giriş gerektirmeyen takip ekranı için; kişisel veriler maskelenir.</summary>
-    public class CargoTrackingDto
+    public class CargoTrackingDto // giriş olmadan takip ekranı
     {
         public string TrackCode { get; set; } = string.Empty;
         public CargoStatus CargoStatus { get; set; }
@@ -20,5 +19,10 @@ namespace CargoTrack.DTO.DTOs.CargoDtos
 
         public string MaskedSenderName { get; set; } = string.Empty;
         public string MaskedReceiverName { get; set; } = string.Empty;
+
+        public bool IsDelayed { get; set; }
+
+        // Herkese açık zaman çizelgesi (en yeni hareket en üstte)
+        public List<CargoTimelineItemDto> Timeline { get; set; } = [];
     }
 }
