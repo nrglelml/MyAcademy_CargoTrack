@@ -1,4 +1,5 @@
-﻿using CargoTrack.DataAccess.Repositories.GenericRepositories;
+﻿using CargoTrack.DataAccess.Common;
+using CargoTrack.DataAccess.Repositories.GenericRepositories;
 using CargoTrack.Entity.Entities;
 
 namespace CargoTrack.DataAccess.Repositories.Customers
@@ -11,5 +12,6 @@ namespace CargoTrack.DataAccess.Repositories.Customers
         //Kargo oluştururken mevcut müşteriyi telefonla bulmak için
 
         Task<Customer?> GetByPhoneNumberAsync(string phone);
+        Task<PagedResult<Customer>> GetPagedAsync(string? search, int pageNumber, int pageSize);
     }
 }

@@ -20,6 +20,11 @@ namespace CargoTrack.Business.Services.Pricing
             var destination = await _branchRepo.GetByIdWithCityAsync(request.DestinationBranchId)
                               ?? throw new NotFoundException("Varış şubesi", request.DestinationBranchId);
 
+            if (!origin.IsActive)
+                throw new BusinessRuleException($"{origin.Name} şu an pasif; kargo kabul edemez.");
+            if (!destination.IsActive)
+                throw new BusinessRuleException($"{destination.Name} şu an pasif; bu şubeye kargo gönderilemez.");
+
             var distanceType = DistanceResolver.Resolve(origin.City, destination.City);
 
             // desi ve ücretlendirilecek ağırlık

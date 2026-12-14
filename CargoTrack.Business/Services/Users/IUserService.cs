@@ -8,6 +8,10 @@ namespace CargoTrack.Business.Services.Users
         Task<IdentityResult> RegisterAsync(RegisterUserDto registerUserDto);
         Task<List<ResultUserDto>> GetAllWithRolesAsync();
         Task<(string FullName, List<RoleAssignDto> Roles)> GetRoleAssignmentsAsync(Guid userId);
-        Task AssignRolesAsync(List<RoleAssignDto> roleAssignments);
+     
+        Task AssignRolesAsync(List<RoleAssignDto> roleAssignments, Guid? managerBranchId);
+
+        // Rol atama ekranında şube listesinin varsayılan seçimi için
+        Task<Guid?> GetManagedBranchIdAsync(Guid userId);
     }
 }

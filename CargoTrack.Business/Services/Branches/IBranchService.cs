@@ -1,4 +1,5 @@
-﻿using CargoTrack.DTO.DTOs.BranchDtos;
+﻿using CargoTrack.DataAccess.Common;
+using CargoTrack.DTO.DTOs.BranchDtos;
 
 namespace CargoTrack.Business.Services.Branches
 {
@@ -9,5 +10,6 @@ namespace CargoTrack.Business.Services.Branches
         Task CreateAsync(CreateBranchDto createBranchDto);
         Task UpdateAsync(UpdateBranchDto updateBranchDto);
         Task DeleteAsync(Guid id);
+        Task<PagedResult<ResultBranchDto>> GetPagedAsync(BranchFilterDto filter);
     }
 }

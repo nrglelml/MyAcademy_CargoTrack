@@ -65,7 +65,12 @@ namespace CargoTrack.DataAccess.Repositories.Cargos
             // Müşteri (gönderdiği veya aldığı)
             if (query.CustomerId is { } customerId)
             {
-                cargos = cargos.Where(c => c.SenderId == customerId || c.ReceiverId == customerId);
+                cargos = query.Direction switch
+                {
+                    CargoDirection.Outgoing => cargos.Where(c => c.SenderId == customerId),
+                    CargoDirection.Incoming => cargos.Where(c => c.ReceiverId == customerId),
+                    _ => cargos.Where(c => c.SenderId == customerId || c.ReceiverId == customerId)
+                };
             }
 
             if (query.Statuses.Count > 0)

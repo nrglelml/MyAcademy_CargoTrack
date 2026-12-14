@@ -7,6 +7,7 @@ namespace CargoTrack.DataAccess.Repositories.Employees
     {
         //Giriş yapan kullanıcının personel kaydı (Manager'ın şubesini bulmak için)
         Task<Employee?> GetByAppUserIdAsync(Guid appUserId);
-        Task<List<Employee>> GetAllWithDetails();
+        Task<List<Employee>> GetAllWithDetailsAsync();
+        Task<Employee?> GetByAppUserIdIncludingDeletedAsync(Guid appUserId);
     }
 }
