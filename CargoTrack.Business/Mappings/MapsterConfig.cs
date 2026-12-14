@@ -1,6 +1,8 @@
 ﻿using CargoTrack.Business.Rules;
 using CargoTrack.DTO.DTOs.CargoDtos;
 using CargoTrack.DTO.DTOs.Cargos;
+using CargoTrack.DTO.DTOs.CustomerDtos;
+using CargoTrack.DTO.DTOs.EmployeeDtos;
 using CargoTrack.Entity.Entities;
 using Mapster;
 
@@ -10,6 +12,18 @@ namespace CargoTrack.Business.Mappings
     {
         public static void RegisterMappings()
         {
+            // Personel listesi
+            TypeAdapterConfig<Employee, ResultEmployeeDto>.NewConfig()
+                .Map(dest => dest.FullName, src => src.AppUser.FirstName + " " + src.AppUser.LastName)
+                .Map(dest => dest.UserName, src => src.AppUser.UserName)
+                .Map(dest => dest.Email, src => src.AppUser.Email)
+                .Map(dest => dest.WorkplaceName,
+                     src => src.Branch != null ? src.Branch.Name + " (" + src.Branch.City.Name + ")"
+                          : src.TransferCenter != null ? src.TransferCenter.Name + " (" + src.TransferCenter.City.Name + ")"
+                          : "-");
+
+            TypeAdapterConfig<Customer, ResultCustomerDto>.NewConfig()
+                .Map(dest => dest.HasAccount, src => src.AppUserId != null);
             // Hareket → giriş yapmış kullanıcılar için
             TypeAdapterConfig<CargoMovement, CargoMovementDto>.NewConfig()
                 .Map(dest => dest.LocationName, src => LocationOf(src))

@@ -4,6 +4,9 @@ using CargoTrack.Business.Services.AuditLogs;
 using CargoTrack.Business.Services.Branches;
 using CargoTrack.Business.Services.Cargos;
 using CargoTrack.Business.Services.Cities;
+using CargoTrack.Business.Services.Customers;
+using CargoTrack.Business.Services.Employees;
+using CargoTrack.Business.Services.Prices;
 using CargoTrack.Business.Services.Pricing;
 using CargoTrack.Business.Services.TransferCenters;
 using CargoTrack.Business.Services.Users;
@@ -29,6 +32,9 @@ namespace CargoTrack.Business.Extensions
             services.AddScoped<ICargoWorkflowService, CargoWorkflowService>();
             services.AddScoped<IAuditLogService, AuditLogService>();
             services.AddScoped<ITransferCenterService, TransferCenterService>();
+            services.AddScoped<IEmployeeService, EmployeeService>();
+            services.AddScoped<ICustomerService, CustomerService>();
+            services.AddScoped<ICargoPriceService, CargoPriceService>();
 
             services.AddFluentValidationAutoValidation()
                     .AddFluentValidationClientsideAdapters()
