@@ -18,11 +18,20 @@
     @foreach (var tab in tabs)
     {
         <li class="nav-item">
-            <a class="nav-link @(filter.Direction == tab.Direction ? "active" : "")"
-               asp-action="Index" asp-route-Direction="@tab.Direction">@tab.Title</a>
+            <a class="nav-link @(filter.Direction == tab.Direction  ? "active" : "")"
+               asp-action="Index" asp-route-Direction="@tab.Direction" asp-route-Completed="@filter.Completed">@tab.Title</a>
         </li>
     }
 </ul>
+@* Aktif / geçmiş (teslim edilmiş veya iade edilmiş) kargolar *@
+<div class="btn-group btn-group-sm mb-3">
+    <a class="btn @(filter.Completed is null ? "btn-dark" : "btn-outline-dark")"
+       asp-action="Index" asp-route-Direction="@filter.Direction">Tümü</a>
+    <a class="btn @(filter.Completed == false ? "btn-dark" : "btn-outline-dark")"
+       asp-action="Index" asp-route-Direction="@filter.Direction" asp-route-Completed="false">Aktif</a>
+    <a class="btn @(filter.Completed == true ? "btn-dark" : "btn-outline-dark")"
+       asp-action="Index" asp-route-Direction="@filter.Direction" asp-route-Completed="true">Geçmiş Teslimatlar</a>
+</div>
 
 @if (!Model.Items.Any())
 {
@@ -33,9 +42,8 @@ else
     <div class="list-group mb-3">
         @foreach (var cargo in Model.Items)
         {
-            @* Detay sayfası 76. görevde gelecek; şimdilik herkese açık takip sayfasına gider *@
-            <a class="list-group-item list-group-item-action"
-               asp-area="" asp-controller="Default" asp-action="CargoDetails" asp-route-trackCode="@cargo.TrackCode">
+
+            <a class="list-group-item list-group-item-action" asp-action="Detail" asp-route-id="@cargo.Id">
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <div class="fw-semibold">@cargo.TrackCode</div>

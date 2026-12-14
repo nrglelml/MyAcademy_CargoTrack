@@ -1,0 +1,101 @@
+﻿@model CargoDetailDto
+@{
+    ViewData["Title"] = Model.TrackCode;
+}
+
+<a asp-action="Index" class="small text-decoration-none">← Kargolarım</a>
+
+<div class="d-flex justify-content-between align-items-start mt-1 mb-3">
+    <div>
+        <h3 class="mb-1">@Model.TrackCode</h3>
+        <span class="badge fs-6 @CargoStatusUi.BadgeClass(Model.CargoStatus)">@Model.CargoStatus.GetDisplayName()</span>
+        @if (Model.IsDelayed)
+        {
+            <span class="badge fs-6 bg-danger">Gecikmede</span>
+        }
+    </div>
+    <div class="text-end">
+        <div class="text-muted small">Tahmini teslim</div>
+        <div class="fw-semibold">@Model.EstimatedDeliveryDate.ToString("dd.MM.yyyy")</div>
+    </div>
+</div>
+
+@* Kargo dağıtımdaysa alıcı, kuryeye söyleyeceği kodu burada görür *@
+@if (Model.DeliveryCode is not null)
+{
+    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+        <div>
+            <div class="fw-semibold">Kargonuz dağıtımda</div>
+            <div class="small">Teslim alırken bu kodu kuryeye söyleyin. Kodu kimseyle paylaşmayın.</div>
+        </div>
+        <div class="fs-3 fw-bold font-monospace">@Model.DeliveryCode</div>
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card mb-3">
+            <div class="card-body row g-3 small">
+                <div class="col-6">
+                    <div class="text-muted">Gönderici</div>
+                    <div class="fw-semibold">@Model.SenderFullName</div>
+                    <div>@Model.OriginBranchName (@Model.OriginCityName)</div>
+                </div>
+                <div class="col-6">
+                    <div class="text-muted">Alıcı</div>
+                    <div class="fw-semibold">@Model.ReceiverFullName</div>
+                    <div>@Model.DestinationBranchName (@Model.DestinationCityName)</div>
+                </div>
+                <div class="col-12">
+                    <div class="text-muted">Teslimat adresi</div>
+                    <div>@Model.ReceiverAddress</div>
+                </div>
+                <div class="col-4"><div class="text-muted">Teslimat tipi</div>@Model.DeliveryType.GetDisplayName()</div>
+                <div class="col-4"><div class="text-muted">Ağırlık / Desi</div>@Model.Weight.ToString("0.##") kg / @Model.Desi.ToString("0.##")</div>
+                <div class="col-4"><div class="text-muted">Ücret</div>@Model.Price.ToString("C2")</div>
+            </div>
+        </div>
+
+        @if (Model.DeliveredDate is not null)
+        {
+            <div class="alert alert-success small">
+                @Model.DeliveredDate.Value.ToString("dd.MM.yyyy HH:mm") tarihinde <strong>@Model.ReceivedByName</strong> tarafından teslim alındı.
+            </div>
+        }
+
+        @if (Model.DeliveryExceptions.Any())
+        {
+            <div class="card border-danger">
+                <div class="card-header text-danger fw-semibold">Teslim Edilemeyen Denemeler</div>
+                <ul class="list-group list-group-flush small">
+                    @foreach (var exception in Model.DeliveryExceptions)
+                    {
+                        <li class="list-group-item">
+                            @exception.AttemptNumber. deneme · @exception.OccurredAt.ToString("dd.MM.yyyy HH:mm") · @exception.Reason.GetDisplayName()
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+
+    @* Hareket geçmişi: müşteriye personel adı gösterilmez *@
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header fw-semibold">Hareket Geçmişi</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var movement in Model.Movements)
+                {
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <span class="badge @CargoStatusUi.BadgeClass(movement.ToStatus)">@movement.ToStatus.GetDisplayName()</span>
+                            <small class="text-muted">@movement.MovementDate.ToString("dd.MM.yyyy HH:mm")</small>
+                        </div>
+                        <div class="small mt-1">@movement.LocationName</div>
+                        <div class="small text-muted">@movement.Description</div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

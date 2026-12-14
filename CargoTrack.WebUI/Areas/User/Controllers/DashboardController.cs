@@ -13,5 +13,10 @@ namespace CargoTrack.WebUI.Areas.User.Controllers
             var page = await _cargoService.GetListAsync(filter);
             return View(page);
         }
+
+        public async Task<IActionResult> Detail(Guid id)
+        {
+            return View(await _cargoService.GetDetailAsync(id));
+        }
     }
 }
