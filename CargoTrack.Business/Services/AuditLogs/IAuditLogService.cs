@@ -1,4 +1,6 @@
-﻿using CargoTrack.Entity.Entities.Enums;
+﻿using CargoTrack.DataAccess.Common;
+using CargoTrack.DTO.DTOs.AuditLogDtos;
+using CargoTrack.Entity.Entities.Enums;
 
 namespace CargoTrack.Business.Services.AuditLogs
 {
@@ -8,5 +10,6 @@ namespace CargoTrack.Business.Services.AuditLogs
         // asıl işlemle aynı anda yazılır. İşlem başarısız olursa audit kaydı da oluşmaz.
         Task LogAsync(AuditActionType actionType, string entityName, Guid entityId,
                       string description, object? oldValues = null, object? newValues = null);
+        Task<PagedResult<ResultAuditLogDto>> GetPagedAsync(AuditLogFilterDto filter);
     }
 }
