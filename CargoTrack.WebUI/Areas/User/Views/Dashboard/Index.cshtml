@@ -1,0 +1,59 @@
+﻿@model PagedResult<ResultCargoDto>
+@{
+    ViewData["Title"] = "Kargolarım";
+    var filter = (CargoListFilterDto)ViewBag.Filter;
+
+    // Müşteri için yön sekmelerinin adları
+    var tabs = new (CargoDirection Direction, string Title)[]
+    {
+        (CargoDirection.All, "Tümü"),
+        (CargoDirection.Outgoing, "Gönderdiklerim"),
+        (CargoDirection.Incoming, "Bana Gelenler")
+    };
+}
+
+<h3 class="mb-3">Kargolarım</h3>
+
+<ul class="nav nav-tabs mb-3">
+    @foreach (var tab in tabs)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(filter.Direction == tab.Direction ? "active" : "")"
+               asp-action="Index" asp-route-Direction="@tab.Direction">@tab.Title</a>
+        </li>
+    }
+</ul>
+
+@if (!Model.Items.Any())
+{
+    <div class="alert alert-secondary">Bu listede kargo bulunmuyor.</div>
+}
+else
+{
+    <div class="list-group mb-3">
+        @foreach (var cargo in Model.Items)
+        {
+            @* Detay sayfası 76. görevde gelecek; şimdilik herkese açık takip sayfasına gider *@
+            <a class="list-group-item list-group-item-action"
+               asp-area="" asp-controller="Default" asp-action="CargoDetails" asp-route-trackCode="@cargo.TrackCode">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="fw-semibold">@cargo.TrackCode</div>
+                        <div class="small text-muted">@cargo.SenderFullName → @cargo.ReceiverFullName</div>
+                        <div class="small text-muted">@cargo.OriginBranchName → @cargo.DestinationBranchName</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge @CargoStatusUi.BadgeClass(cargo.CargoStatus)">@cargo.CargoStatus.GetDisplayName()</span>
+                        @if (cargo.IsDelayed)
+                        {
+                            <span class="badge bg-danger">Gecikmede</span>
+                        }
+                        <div class="small text-muted mt-1">Tahmini teslim: @cargo.EstimatedDeliveryDate.ToString("dd.MM.yyyy")</div>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
+
+    <partial name="_Pagination" model="PaginationModel.From(Model)" />
+}

@@ -1,7 +1,6 @@
 ﻿@model CreateBranchDto
 @{
     ViewData["Title"] = "Create";
-    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 <h3>Yeni Şube Oluştur</h3>
@@ -15,6 +14,16 @@
     <select asp-for="CityId" class="form-control" asp-items="@ViewBag.cities">
         <option disabled selected >---Şehri Seçiniz---</option>
     </select>
+    <span class="text-danger" asp-validation-for="CityId"></span>
+    <br />
+    <label>Adres</label>
+<textarea asp-for="Address" class="form-control" rows="2"></textarea>
+    <span class="text-danger" asp-validation-for="Address"></span>
+    <br />
+    <label>Telefon</label>
+    <input type="tel" asp-for="PhoneNumber" class="form-control" placeholder="02161234567" />
+    <span class="text-danger" asp-validation-for="PhoneNumber"></span>
+    <br />
     <br />
     <button class="btn btn-dark">Kaydet</button>
 

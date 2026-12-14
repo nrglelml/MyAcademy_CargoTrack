@@ -1,35 +1,45 @@
 ﻿@model List<RoleAssignDto>
 @{
-    ViewData["Title"] = "AssignRole";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Rol Atama";
 }
 
 <h3>Rol Atama</h3>
 
 <h4><strong>@ViewBag.fullName kullanıcısına rol atama işlemlerini aşağıdan gerçekleştirebilirsiniz.</strong></h4>
 
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
 <form method="post">
 
-
-    @for(int i = 0; i < Model.Count; i++)
+    @for (int i = 0; i < Model.Count; i++)
     {
-
         <div>
-         <input type="checkbox" asp-for="@Model[i].RoleExist" />
-         <label>@Model[i].RoleName</label>
+            <input type="checkbox" asp-for="@Model[i].RoleExist" id="role-@Model[i].RoleName" />
+            <label for="role-@Model[i].RoleName">@Model[i].RoleName</label>
 
-         <input type="hidden" asp-for="@Model[i].RoleName" />
-         <input type="hidden" asp-for="@Model[i].RoleId" />
-         <input type="hidden" asp-for="@Model[i].UserId" />
-
+            <input type="hidden" asp-for="@Model[i].RoleName" />
+            <input type="hidden" asp-for="@Model[i].RoleId" />
+            <input type="hidden" asp-for="@Model[i].UserId" />
         </div>
-
     }
 
-   
+    @* Manager rolü işaretliyse hangi şubenin müdürü olacağı seçilir *@
+    <div id="managerBranchGroup" class="my-3" style="max-width:420px">
+        <label class="form-label">Müdürü olacağı şube</label>
+        <select name="managerBranchId" class="form-select" asp-items="@ViewBag.Branches">
+            <option value="">-- Şube seçin --</option>
+        </select>
+        <div class="form-text">Kullanıcı bu şubenin müdürü olarak personel listesine eklenir.</div>
+    </div>
 
     <button class="btn btn-dark">Rol Ata</button>
-
-
 </form>
+
+<script>
+    // Şube seçimi yalnızca Manager rolü işaretliyken görünür
+    const managerCheckbox = document.getElementById('role-Manager');
+    const branchGroup = document.getElementById('managerBranchGroup');
+    const toggleBranch = () => branchGroup.style.display = managerCheckbox && managerCheckbox.checked ? 'block' : 'none';
+    if (managerCheckbox) managerCheckbox.addEventListener('change', toggleBranch);
+    toggleBranch();
+</script>

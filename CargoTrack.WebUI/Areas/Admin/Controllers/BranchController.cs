@@ -7,8 +7,6 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace CargoTrack.WebUI.Areas.Admin.Controllers
 {
 
-
-
     public class BranchController(IBranchService _branchService,
                                   ICityService _cityService) : BaseAdminController
     {
@@ -29,12 +27,14 @@ namespace CargoTrack.WebUI.Areas.Admin.Controllers
 
 
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index([FromQuery] BranchFilterDto filter)
         {
-            var branches = await _branchService.GetAllAsync();
-            return View(branches);
-        }
+            await GetCitiesAsync();
+            ViewBag.Filter = filter;
 
+            var page = await _branchService.GetPagedAsync(filter);
+            return View(page);
+        }
         public async Task<IActionResult> Create()
         {
             await GetCitiesAsync();

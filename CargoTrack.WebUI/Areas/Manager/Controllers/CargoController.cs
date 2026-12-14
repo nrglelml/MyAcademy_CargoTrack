@@ -2,6 +2,7 @@
 using CargoTrack.Business.Services.Branches;
 using CargoTrack.Business.Services.Cargos;
 using CargoTrack.Business.Services.CurrentUsers;
+using CargoTrack.Business.Services.Customers;
 using CargoTrack.Business.Services.Pricing;
 using CargoTrack.Business.Services.TransferCenters;
 using CargoTrack.DTO.DTOs.Cargos;
@@ -18,7 +19,8 @@ namespace CargoTrack.WebUI.Areas.Manager.Controllers
                                  ICargoPricingService _pricingService,
                                  IBranchService _branchService,
                                  ITransferCenterService _transferCenterService,
-                                 ICurrentUserService _currentUser) : BaseManagerController
+                                 ICurrentUserService _currentUser,
+                                 ICustomerService _customerService) : BaseManagerController
     {
         // Şube kargoları: Manager yalnızca kendi şubesinin kargolarını görür (servis zorlar)
         public async Task<IActionResult> Index([FromQuery] CargoListFilterDto filter)
@@ -181,6 +183,22 @@ namespace CargoTrack.WebUI.Areas.Manager.Controllers
             }
 
             return RedirectToAction(nameof(Detail), new { id = failedDeliveryDto.CargoId });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> FindCustomer(string phoneNumber)
+        {
+            var customer = await _customerService.GetByPhoneNumberAsync(phoneNumber);
+            if (customer is null)
+                return Json(new { found = false });
+
+            return Json(new
+            {
+                found = true,
+                firstName = customer.FirstName,
+                lastName = customer.LastName,
+                email = customer.Email
+            });
         }
 
         private async Task LoadCreateLookupsAsync()

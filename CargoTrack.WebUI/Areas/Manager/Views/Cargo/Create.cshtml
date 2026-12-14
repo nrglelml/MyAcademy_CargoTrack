@@ -59,7 +59,7 @@
                     <div class="col-12">
                         <label class="form-label small">Telefon</label>
                         <input asp-for="SenderPhoneNumber" class="form-control" placeholder="05321234567" />
-                        <div class="form-text">Kayıtlı müşteriyse telefonla eşleştirilir.</div>
+                        <div class="form-text" id="SenderHint">Kayıtlı müşteriyse telefonla eşleştirilir.</div>
                     </div>
                     <div class="col-6">
                         <label class="form-label small">Ad</label>
@@ -85,6 +85,7 @@
                     <div class="col-12">
                         <label class="form-label small">Telefon</label>
                         <input asp-for="ReceiverPhoneNumber" class="form-control" placeholder="05321234567" />
+                        <div class="form-text" id="ReceiverHint"></div>
                     </div>
                     <div class="col-6">
                         <label class="form-label small">Ad</label>
@@ -179,6 +180,28 @@
 
 @section Scripts {
     <script>
+                // Telefon alanından çıkınca kayıtlı müşteri varsa ad/soyad/e-posta doldurulur (boş alanlara)
+        async function fillCustomer(prefix) {
+            const phone = document.getElementById(prefix + 'PhoneNumber');
+            const url = '@Url.Action("FindCustomer")' + '?phoneNumber=' + encodeURIComponent(phone.value.trim());
+            if (phone.value.trim().length !== 11) return;
+
+            const data = await (await fetch(url)).json();
+            const hint = document.getElementById(prefix + 'Hint');
+            if (!data.found) {
+                hint.textContent = 'Yeni müşteri: kayıt kargo ile birlikte oluşturulacak.';
+                return;
+            }
+
+            for (const [field, value] of [['FirstName', data.firstName], ['LastName', data.lastName], ['Email', data.email]]) {
+                const input = document.getElementById(prefix + field);
+                if (input && !input.value && value) input.value = value;
+            }
+            hint.textContent = 'Kayıtlı müşteri bulundu.';
+        }
+
+        document.getElementById('SenderPhoneNumber').addEventListener('blur', () => fillCustomer('Sender'));
+        document.getElementById('ReceiverPhoneNumber').addEventListener('blur', () => fillCustomer('Receiver'));
         document.getElementById('btnCalculate').addEventListener('click', async () => {
             const form = document.getElementById('cargoForm');
             const box = document.getElementById('quoteResult');
