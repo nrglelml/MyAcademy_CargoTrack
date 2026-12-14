@@ -11,6 +11,8 @@ namespace CargoTrack.Business.Services.Abouts
     {
         public async Task CreateAsync(CreateAboutDto createAboutDto)
         {
+            if (await _aboutRepo.CountAsync() > 0)
+                throw new BusinessRuleException("Hakkımızda bilgisi zaten mevcut. Yeni kayıt yerine mevcut kaydı güncelleyin.");
             var about = createAboutDto.Adapt<About>();
             await _aboutRepo.AddAsync(about);
             await _unitOfWork.SaveChangesAsync();
@@ -27,12 +29,6 @@ namespace CargoTrack.Business.Services.Abouts
             await _unitOfWork.SaveChangesAsync();
         }
 
-        public async Task<List<ResultAboutDto>> GetAllAsync()
-        {
-            var abouts=await _aboutRepo.GetAllAsync();
-            return abouts.Adapt<List<ResultAboutDto>>();
-        }
-
         public async Task<UpdateAboutDto> GetByIdAsync(Guid id)
         {
             var about = await _aboutRepo.GetByIdAsync(id);
@@ -43,10 +39,10 @@ namespace CargoTrack.Business.Services.Abouts
             return about.Adapt<UpdateAboutDto>();
         }
 
-        public async Task<ResultAboutDto> GetFirstAsync()
+        public async Task<ResultAboutDto?> GetFirstAsync()
         {
             var about = await _aboutRepo.GetFirstAsync();
-            return about.Adapt<ResultAboutDto>();
+            return about?.Adapt<ResultAboutDto>();
         }
 
         public async Task UpdateAsync(UpdateAboutDto updateAboutDto)
