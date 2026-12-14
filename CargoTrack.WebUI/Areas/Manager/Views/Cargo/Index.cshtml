@@ -26,6 +26,20 @@
 
 <form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
     <input type="hidden" name="Direction" value="@filter.Direction" />
+    @if (ViewBag.Branches is List<SelectListItem> branches)
+    {
+        @* Yalnızca Admin: şubeye göre filtre (Manager her zaman kendi şubesini görür) *@
+        <div class="col-md-12">
+            <label class="form-label small">Şube</label>
+            <select name="BranchId" class="form-select" style="max-width:420px">
+                <option value="">Tüm şubeler</option>
+                @foreach (var branch in branches)
+                {
+                    <option value="@branch.Value" selected="@branch.Selected">@branch.Text</option>
+                }
+            </select>
+        </div>
+    }
     <div class="col-md-4">
         <label class="form-label small">Ara</label>
         <input type="text" name="Search" value="@filter.Search" class="form-control"

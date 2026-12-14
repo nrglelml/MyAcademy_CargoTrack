@@ -25,6 +25,13 @@ namespace CargoTrack.WebUI.Areas.Manager.Controllers
         // Şube kargoları: Manager yalnızca kendi şubesinin kargolarını görür (servis zorlar)
         public async Task<IActionResult> Index([FromQuery] CargoListFilterDto filter)
         {
+            if (_currentUser.IsInRole(RoleNames.Admin))
+            {
+                var branches = await _branchService.GetAllAsync();
+                ViewBag.Branches = branches
+                    .Select(b => new SelectListItem($"{b.Name} ({b.City?.Name})", b.Id.ToString(), b.Id == filter.BranchId))
+                    .ToList();
+            }
             var page = await _cargoService.GetListAsync(filter);
             return View(new ManagerCargoListViewModel { Filter = filter, Page = page });
         }

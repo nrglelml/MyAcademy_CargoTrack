@@ -41,6 +41,10 @@
                            asp-area="Manager" asp-controller="Cargo" asp-action="Create">Yeni Kargo Kabul</a>
                     </li>
                 </ul>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="btn btn-sm btn-warning me-2" asp-area="Admin" asp-controller="Branch" asp-action="Index">Yönetim Paneli</a>
+                }
                 <form method="post" asp-area="" asp-controller="Login" asp-action="Logout" class="d-flex align-items-center gap-2">
                     <span class="text-white-50 small">@User.Identity?.Name</span>
                     <button type="submit" class="btn btn-sm btn-outline-light">Çıkış Yap</button>
