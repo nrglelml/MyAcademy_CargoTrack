@@ -84,7 +84,7 @@ namespace CargoTrack.Business.Mappings
                          ? src.Delivery.Employee.AppUser.FirstName + " " + src.Delivery.Employee.AppUser.LastName
                          : null)
                 .Map(dest => dest.Movements, src => src.Movements.OrderByDescending(m => m.MovementDate))
-                .Map(dest => dest.DeliveryExceptions, src => src.DeliveryExceptions.OrderBy(d => d.AttemptNumber));
+                .Map(dest => dest.DeliveryExceptions, src => src.DeliveryExceptions.OrderBy(d => d.AttemptNumber)).Ignore(dest => dest.DeliveryCode);
         }
 
         private static string LocationOf(CargoMovement movement)

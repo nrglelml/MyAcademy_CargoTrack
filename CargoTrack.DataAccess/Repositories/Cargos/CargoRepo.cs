@@ -4,6 +4,7 @@ using CargoTrack.DataAccess.Repositories.GenericRepositories;
 using CargoTrack.Entity.Entities;
 using CargoTrack.Entity.Entities.Enums;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace CargoTrack.DataAccess.Repositories.Cargos
 {
@@ -84,6 +85,22 @@ namespace CargoTrack.DataAccess.Repositories.Cargos
                                         && c.CargoStatus != CargoStatus.Delivered
                                         && c.CargoStatus != CargoStatus.ReturnedToSender);
             }
+            if (query.OnlyProblems)
+            {
+                cargos = cargos.Where(c =>
+                    c.CargoStatus == CargoStatus.DeliveryFailed ||
+                    c.CargoStatus == CargoStatus.ReturnInProgress ||
+                    (c.EstimatedDeliveryDate < query.Today &&
+                     c.CargoStatus != CargoStatus.Delivered &&
+                     c.CargoStatus != CargoStatus.ReturnedToSender));
+            }
+
+            if (query.Completed is { } completed)
+            {
+                cargos = completed
+                    ? cargos.Where(c => c.CargoStatus == CargoStatus.Delivered || c.CargoStatus == CargoStatus.ReturnedToSender)
+                    : cargos.Where(c => c.CargoStatus != CargoStatus.Delivered && c.CargoStatus != CargoStatus.ReturnedToSender);
+            }
 
             // Takip no, ad-soyad veya telefon ile arama
             if (!string.IsNullOrWhiteSpace(query.Search))
@@ -102,6 +119,18 @@ namespace CargoTrack.DataAccess.Repositories.Cargos
                 .ToPagedResultAsync(query.PageNumber, query.PageSize);
         }
 
+        public async Task<PagedResult<Cargo>> GetQueueAsync(Expression<Func<Cargo, bool>> predicate, int take)
+        {
+            return await Table
+                .AsNoTracking()
+                .Include(c => c.Sender)
+                .Include(c => c.Receiver)
+                .Include(c => c.OriginBranch)
+                .Include(c => c.DestinationBranch)
+                .Where(predicate)
+                .OrderBy(c => c.EstimatedDeliveryDate) // en acil olan önce
+                .ToPagedResultAsync(1, take);
+        }
         public async Task<bool> TrackCodeExistsAsync(string trackCode)
         {
             // Silinmiş kargolar dahil; takip numarası hiçbir zaman tekrar kullanılmamalı

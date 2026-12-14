@@ -16,5 +16,8 @@ namespace CargoTrack.Business.Services.Cargos
 
         // Giriş yapmış kullanıcı için detay; yetkisi yoksa ForbiddenException
         Task<CargoDetailDto> GetDetailAsync(Guid id);
+
+        // Şubenin günlük işleri. Manager için kendi şubesi; Admin branchId ile seçer.
+        Task<DailyOperationsDto> GetDailyOperationsAsync(Guid? branchId);
     }
 }

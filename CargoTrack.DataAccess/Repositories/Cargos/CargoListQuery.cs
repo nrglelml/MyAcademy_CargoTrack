@@ -13,6 +13,8 @@ namespace CargoTrack.DataAccess.Repositories.Cargos
         public List<CargoStatus> Statuses { get; set; } = [];
         public string? Search { get; set; }
         public bool OnlyDelayed { get; set; }
+        public bool OnlyProblems { get; set; }
+        public bool? Completed { get; set; }
 
         // Gecikme hesabı için "bugün"; servis verir
         public DateTime Today { get; set; } = DateTime.Today;

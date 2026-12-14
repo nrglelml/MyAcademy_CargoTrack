@@ -47,7 +47,7 @@ namespace CargoTrack.DTO.DTOs.Cargos
         // Teslimat
         public string? ReceivedByName { get; set; }
         public string? DeliveredByName { get; set; }
-
+        public string? DeliveryCode { get; set; }
         public List<CargoMovementDto> Movements { get; set; } = [];
         public List<DeliveryExceptionDto> DeliveryExceptions { get; set; } = [];
     }
