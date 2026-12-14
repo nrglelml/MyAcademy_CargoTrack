@@ -9,7 +9,6 @@ using CargoTrack.DataAccess.Repositories.Cargos;
 using CargoTrack.DataAccess.Repositories.Customers;
 using CargoTrack.DataAccess.UnitOfWorks;
 using CargoTrack.DTO.DTOs.CargoDtos;
-using CargoTrack.DTO.DTOs.Cargos;
 using CargoTrack.Entity.Entities;
 using CargoTrack.Entity.Entities.Enums;
 using Mapster;

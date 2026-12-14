@@ -1,4 +1,5 @@
-﻿using CargoTrack.DTO.DTOs.Cargos;
+﻿
+using CargoTrack.DTO.DTOs.CargoDtos;
 
 namespace CargoTrack.Business.Services.Pricing
 {

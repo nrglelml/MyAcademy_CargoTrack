@@ -1,10 +1,4 @@
-﻿using CargoTrack.DTO.DTOs.Cargos;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace CargoTrack.DTO.DTOs.CargoDtos
 {
     public class DailyOperationsDto // şubenin günlük işleri

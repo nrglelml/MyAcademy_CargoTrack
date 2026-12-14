@@ -1,6 +1,6 @@
 ﻿using CargoTrack.Entity.Entities.Enums;
 
-namespace CargoTrack.DTO.DTOs.Cargos
+namespace CargoTrack.DTO.DTOs.CargoDtos
 {
 
     // Kargo kabul formu. Takip no, fiyat, desi ve tahmini teslim tarihi formda yok, servis hesaplar.

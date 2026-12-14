@@ -1,6 +1,5 @@
 ﻿using CargoTrack.DataAccess.Common;
 using CargoTrack.DTO.DTOs.CargoDtos;
-using CargoTrack.DTO.DTOs.Cargos;
 
 namespace CargoTrack.Business.Services.Cargos
 {

@@ -1,0 +1,53 @@
+﻿@model DailyOperationsDto
+@{
+    ViewData["Title"] = "Günlük Operasyon";
+    var branchParam = Model.BranchId is { } id ? $"&BranchId={id}" : "";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="mb-0">Günlük Operasyon</h3>
+        <div class="text-muted small">@DateTime.Today.ToString("d MMMM yyyy dddd") · En acil kargolar (tahmini teslim tarihi en yakın olan) önce</div>
+    </div>
+    <a asp-action="Index" asp-route-OnlyProblems="true" asp-route-BranchId="@Model.BranchId" class="btn btn-outline-danger">Sorunlu Kargolar</a>
+</div>
+
+@if (ViewBag.Branches is List<SelectListItem> branches)
+{
+    @* Yalnızca Admin: hangi şubenin operasyonu *@
+    <form method="get" class="d-flex gap-2 mb-3" style="max-width:520px">
+        <select name="branchId" class="form-select">
+            <option value="">-- Şube seçin --</option>
+            @foreach (var branch in branches)
+            {
+                <option value="@branch.Value" selected="@branch.Selected">@branch.Text</option>
+            }
+        </select>
+        <button class="btn btn-primary">Göster</button>
+    </form>
+}
+
+@if (Model.RequiresBranchSelection)
+{
+    <div class="alert alert-info">Operasyonunu görmek istediğiniz şubeyi seçin.</div>
+}
+else
+{
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <partial name="_CargoQueue" model="@(("Şubeden Çıkış Bekleyen", "Kabul edildi; transfer merkezine veya varış şubesine gönderilmeli.", Model.AwaitingDispatch, $"/Manager/Cargo/Index?Direction=Outgoing&Status=AtOriginBranch{branchParam}"))" />
+        </div>
+        <div class="col-lg-4">
+            <partial name="_CargoQueue" model="@(("Dağıtıma Çıkacak", "Şubeye ulaştı veya yeniden denenecek; dağıtıma çıkarılmalı.", Model.AwaitingDelivery, $"/Manager/Cargo/Index?Direction=Incoming&Status=AtDestinationBranch{branchParam}"))" />
+        </div>
+        <div class="col-lg-4">
+            <partial name="_CargoQueue" model="@(("Dağıtımda", "Kuryede; teslim edildi veya teslim edilemedi olarak kapatılmalı.", Model.OutForDelivery, $"/Manager/Cargo/Index?Direction=Incoming&Status=OutForDelivery{branchParam}"))" />
+        </div>
+        <div class="col-lg-6">
+            <partial name="_CargoQueue" model="@(("İade Edilecek", "Teslim edilemedi; göndericiye iade edilmeli.", Model.AwaitingReturn, $"/Manager/Cargo/Index?Status=ReturnInProgress{branchParam}"))" />
+        </div>
+        <div class="col-lg-6">
+            <partial name="_CargoQueue" model="@(("Bugün Teslim Edilen", "Bugün şubeden alıcıya teslim edilen kargolar.", Model.DeliveredToday, $"/Manager/Cargo/Index?Direction=Incoming&Status=Delivered{branchParam}"))" />
+        </div>
+    </div>
+}

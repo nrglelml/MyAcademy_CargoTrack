@@ -75,11 +75,15 @@ namespace CargoTrack.WebUI.Areas.Admin.Controllers
 
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(Guid id)
         {
             await _branchService.DeleteAsync(id);
+            TempData["success"] = "Şube kaydı silindi.";
             return RedirectToAction(nameof(Index));
         }
+     
 
 
 

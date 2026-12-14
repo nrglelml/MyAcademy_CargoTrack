@@ -1,0 +1,42 @@
+﻿@model (string Title, string Hint, CargoQueueDto Queue, string ListUrl)
+
+<div class="card h-100">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">@Model.Title</span>
+        <span class="badge bg-dark rounded-pill">@Model.Queue.TotalCount</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="small text-muted px-3 pt-2">@Model.Hint</div>
+        @if (!Model.Queue.Items.Any())
+        {
+            <div class="text-muted small px-3 py-3">Bekleyen kargo yok.</div>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush">
+                @foreach (var cargo in Model.Queue.Items)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <a asp-action="Detail" asp-route-id="@cargo.Id" class="fw-semibold text-decoration-none">@cargo.TrackCode</a>
+                            <div class="small text-muted">@cargo.ReceiverFullName · @cargo.DestinationBranchName</div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge @CargoStatusUi.BadgeClass(cargo.CargoStatus)">@cargo.CargoStatus.GetDisplayName()</span>
+                            @if (cargo.IsDelayed)
+                            {
+                                <span class="badge bg-danger">Gecikmede</span>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+    @if (Model.Queue.TotalCount > Model.Queue.Items.Count)
+    {
+        <div class="card-footer bg-white small">
+            <a href="@Model.ListUrl">Tümünü gör (@Model.Queue.TotalCount)</a>
+        </div>
+    }
+</div>

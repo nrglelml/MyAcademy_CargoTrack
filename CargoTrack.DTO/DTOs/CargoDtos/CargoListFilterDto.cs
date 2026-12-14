@@ -1,6 +1,6 @@
 ﻿using CargoTrack.Entity.Entities.Enums;
 
-namespace CargoTrack.DTO.DTOs.Cargos
+namespace CargoTrack.DTO.DTOs.CargoDtos
 {
     // Kargo listesi filtreleri (query string'den bağlanır: ?Direction=Incoming&Status=OutForDelivery&PageNumber=2)
     public class CargoListFilterDto

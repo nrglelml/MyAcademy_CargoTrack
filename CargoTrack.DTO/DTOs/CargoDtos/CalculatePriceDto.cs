@@ -1,6 +1,6 @@
 ﻿using CargoTrack.Entity.Entities.Enums;
 
-namespace CargoTrack.DTO.DTOs.Cargos
+namespace CargoTrack.DTO.DTOs.CargoDtos
 {
     //Fiyat hesaplamak için gereken bilgiler. CreateCargoDto da bunu genişletir.
     public class CalculatePriceDto

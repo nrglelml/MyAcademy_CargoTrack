@@ -5,7 +5,7 @@ using CargoTrack.Business.Services.CurrentUsers;
 using CargoTrack.Business.Services.Customers;
 using CargoTrack.Business.Services.Pricing;
 using CargoTrack.Business.Services.TransferCenters;
-using CargoTrack.DTO.DTOs.Cargos;
+using CargoTrack.DTO.DTOs.CargoDtos;
 using CargoTrack.Entity.Constants;
 using CargoTrack.Entity.Extensions;
 using CargoTrack.WebUI.Areas.Manager.Models;
@@ -22,7 +22,7 @@ namespace CargoTrack.WebUI.Areas.Manager.Controllers
                                  ICurrentUserService _currentUser,
                                  ICustomerService _customerService) : BaseManagerController
     {
-        // Şube kargoları: Manager yalnızca kendi şubesinin kargolarını görür (servis zorlar)
+
         public async Task<IActionResult> Index([FromQuery] CargoListFilterDto filter)
         {
             if (_currentUser.IsInRole(RoleNames.Admin))
@@ -35,7 +35,19 @@ namespace CargoTrack.WebUI.Areas.Manager.Controllers
             var page = await _cargoService.GetListAsync(filter);
             return View(new ManagerCargoListViewModel { Filter = filter, Page = page });
         }
+        // Günlük operasyon: şubenin iş kuyrukları (çıkış bekleyen, dağıtıma çıkacak, dağıtımda, iade, bugün teslim)
+        public async Task<IActionResult> Operations(Guid? branchId)
+        {
+            if (_currentUser.IsInRole(RoleNames.Admin))
+            {
+                var branches = await _branchService.GetAllAsync();
+                ViewBag.Branches = branches
+                    .Select(b => new SelectListItem($"{b.Name} ({b.City?.Name})", b.Id.ToString(), b.Id == branchId))
+                    .ToList();
+            }
 
+            return View(await _cargoService.GetDailyOperationsAsync(branchId));
+        }
         [HttpGet]
         public async Task<IActionResult> Create()
         {

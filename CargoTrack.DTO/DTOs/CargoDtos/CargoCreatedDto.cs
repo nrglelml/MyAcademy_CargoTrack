@@ -1,4 +1,4 @@
-﻿namespace CargoTrack.DTO.DTOs.Cargos
+﻿namespace CargoTrack.DTO.DTOs.CargoDtos
 {
     // Kargo oluşturulduktan sonra kullanıcıya gösterilen özet
     public class CargoCreatedDto

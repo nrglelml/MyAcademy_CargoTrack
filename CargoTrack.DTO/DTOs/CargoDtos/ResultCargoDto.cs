@@ -1,6 +1,6 @@
 ﻿using CargoTrack.Entity.Entities.Enums;
 
-namespace CargoTrack.DTO.DTOs.Cargos
+namespace CargoTrack.DTO.DTOs.CargoDtos
 {
     public class ResultCargoDto
     {

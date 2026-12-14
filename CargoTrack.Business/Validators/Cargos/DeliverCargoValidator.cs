@@ -1,5 +1,5 @@
 ﻿using CargoTrack.Business.Rules;
-using CargoTrack.DTO.DTOs.Cargos;
+using CargoTrack.DTO.DTOs.CargoDtos;
 using FluentValidation;
 
 namespace CargoTrack.Business.Validators.Cargos

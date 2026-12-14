@@ -1,6 +1,5 @@
 ﻿using CargoTrack.Business.Rules;
 using CargoTrack.DTO.DTOs.CargoDtos;
-using CargoTrack.DTO.DTOs.Cargos;
 using CargoTrack.DTO.DTOs.CustomerDtos;
 using CargoTrack.DTO.DTOs.EmployeeDtos;
 using CargoTrack.Entity.Entities;

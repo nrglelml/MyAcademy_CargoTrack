@@ -19,7 +19,9 @@
                asp-route-Direction="@direction"
                asp-route-Status="@filter.Status"
                asp-route-Search="@filter.Search"
-               asp-route-OnlyDelayed="@filter.OnlyDelayed">@direction.GetDisplayName()</a>
+               asp-route-OnlyDelayed="@filter.OnlyDelayed">@direction.GetDisplayName()
+               asp-route-OnlyProblems="@filter.OnlyProblems"
+            </a>
         </li>
     }
 </ul>
@@ -60,6 +62,11 @@
             <input class="form-check-input" type="checkbox" name="OnlyDelayed" value="true" id="onlyDelayed"
                    checked="@filter.OnlyDelayed" />
             <label class="form-check-label" for="onlyDelayed">Yalnızca gecikenler</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="OnlyProblems" value="true" id="onlyProblems"
+                   checked="@filter.OnlyProblems" />
+            <label class="form-check-label" for="onlyProblems" title="Geciken, teslim edilemeyen veya iade sürecindeki kargolar">Sorunlu kargolar</label>
         </div>
     </div>
     <div class="col-md-3 d-flex gap-2">

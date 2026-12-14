@@ -12,6 +12,7 @@
         var controller = ViewContext.RouteData.Values["controller"]?.ToString();
         var action = ViewContext.RouteData.Values["action"]?.ToString();
         var status = Context.Request.Query["Status"].ToString();
+        var onlyProblems = string.Equals(Context.Request.Query["OnlyProblems"], "true", StringComparison.OrdinalIgnoreCase);
         bool IsActive(string c, string a) => controller == c && action == a;
     }
 
@@ -28,13 +29,21 @@
                            asp-area="Manager" asp-controller="Dashboard" asp-action="Index">Panel</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link @(IsActive("Cargo", "Index") && status != nameof(CargoStatus.OutForDelivery) ? "active" : "")"
+                        <a class="nav-link @(IsActive("Cargo", "Operations") ? "active" : "")"
+                           asp-area="Manager" asp-controller="Cargo" asp-action="Operations">Günlük Operasyon</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(IsActive("Cargo", "Index") && status != nameof(CargoStatus.OutForDelivery) && !onlyProblems ? "active" : "")"
                            asp-area="Manager" asp-controller="Cargo" asp-action="Index">Şube Kargoları</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link @(IsActive("Cargo", "Index") && status == nameof(CargoStatus.OutForDelivery) ? "active" : "")"
                            asp-area="Manager" asp-controller="Cargo" asp-action="Index"
                            asp-route-Direction="Incoming" asp-route-Status="OutForDelivery">Dağıtımdakiler</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(IsActive("Cargo", "Index") && onlyProblems ? "active" : "")"
+                           asp-area="Manager" asp-controller="Cargo" asp-action="Index" asp-route-OnlyProblems="true">Sorunlu Kargolar</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link @(IsActive("Cargo", "Create") ? "active" : "")"

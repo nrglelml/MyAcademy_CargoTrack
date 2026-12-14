@@ -1,5 +1,5 @@
 ﻿using CargoTrack.DataAccess.Common;
-using CargoTrack.DTO.DTOs.Cargos;
+using CargoTrack.DTO.DTOs.CargoDtos;
 
 namespace CargoTrack.WebUI.Areas.Manager.Models
 {

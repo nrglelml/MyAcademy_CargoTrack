@@ -1,4 +1,4 @@
-﻿namespace CargoTrack.DTO.DTOs.Cargos
+﻿namespace CargoTrack.DTO.DTOs.CargoDtos
 {
     // Kurye alıcıdan teslimat kodunu alır ve teslim alan kişinin adını girer
     public class DeliverCargoDto

@@ -8,7 +8,7 @@ using CargoTrack.DataAccess.Repositories.Deliveries;
 using CargoTrack.DataAccess.Repositories.DeliveryExceptions;
 using CargoTrack.DataAccess.Repositories.TransferCenters;
 using CargoTrack.DataAccess.UnitOfWorks;
-using CargoTrack.DTO.DTOs.Cargos;
+using CargoTrack.DTO.DTOs.CargoDtos;
 using CargoTrack.Entity.Entities;
 using CargoTrack.Entity.Entities.Enums;
 using CargoTrack.Entity.Extensions;

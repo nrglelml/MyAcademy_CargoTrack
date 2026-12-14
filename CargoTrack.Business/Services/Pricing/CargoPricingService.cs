@@ -3,7 +3,7 @@ using CargoTrack.Business.Rules;
 using CargoTrack.DataAccess.Repositories.AdditionalServicePrices;
 using CargoTrack.DataAccess.Repositories.Branches;
 using CargoTrack.DataAccess.Repositories.CargoPrices;
-using CargoTrack.DTO.DTOs.Cargos;
+using CargoTrack.DTO.DTOs.CargoDtos;
 using CargoTrack.Entity.Entities.Enums;
 using CargoTrack.Entity.Extensions;
 

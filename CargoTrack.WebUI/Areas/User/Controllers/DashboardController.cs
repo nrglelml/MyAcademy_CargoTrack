@@ -1,5 +1,5 @@
 ﻿using CargoTrack.Business.Services.Cargos;
-using CargoTrack.DTO.DTOs.Cargos;
+using CargoTrack.DTO.DTOs.CargoDtos;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CargoTrack.WebUI.Areas.User.Controllers
