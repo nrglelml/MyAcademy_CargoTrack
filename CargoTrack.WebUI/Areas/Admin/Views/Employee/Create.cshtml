@@ -1,0 +1,28 @@
+﻿@model CreateEmployeeDto
+@{
+    ViewData["Title"] = "Personel Ekle";
+}
+
+<h3 class="mb-3">Personel Ekle</h3>
+
+<form method="post" class="card card-body" style="max-width:640px">
+    <div asp-validation-summary="All" class="text-danger small"></div>
+
+    <label class="form-label">Kullanıcı</label>
+    <select asp-for="AppUserId" asp-items="@ViewBag.Users" class="form-select">
+        <option value="">-- Kullanıcı seçin --</option>
+    </select>
+    <div class="form-text">Personel önce sisteme kayıt olmalıdır. Zaten personel olanlar listede görünmez.</div>
+
+    <partial name="_WorkplaceFields" model="(Model.Position, Model.BranchId, Model.TransferCenterId)" />
+
+    <label class="form-label mt-3">İşe giriş tarihi</label>
+    <input asp-for="HireDate" type="date" class="form-control" />
+
+    <div class="form-text mt-2">Pozisyon "Şube Müdürü" seçilirse kullanıcıya Manager rolü otomatik verilir.</div>
+
+    <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-dark">Kaydet</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    </div>
+</form>
