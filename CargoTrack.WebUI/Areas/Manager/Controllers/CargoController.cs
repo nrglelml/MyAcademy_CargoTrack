@@ -95,26 +95,21 @@ namespace CargoTrack.WebUI.Areas.Manager.Controllers
                 return BadRequest(new { errors });
             }
 
-            try
+            // İş kuralı hatası (pasif şube, fiyat kuralı yok ...) GlobalExceptionHandler'da 400 JSON'a çevrilir
+            var quote = await _pricingService.CalculateAsync(calculatePriceDto);
+            return Json(new
             {
-                var quote = await _pricingService.CalculateAsync(calculatePriceDto);
-                return Json(new
-                {
-                    desi = quote.Desi.ToString("N2"),
-                    chargeableWeight = quote.ChargeableWeight.ToString("N2"),
-                    distanceType = quote.DistanceType.GetDisplayName(),
-                    basePrice = quote.BasePrice.ToString("C2"),
-                    extraWeightPrice = quote.ExtraWeightPrice.ToString("C2"),
-                    additionalServicesPrice = quote.AdditionalServicesPrice.ToString("C2"),
-                    totalPrice = quote.TotalPrice.ToString("C2"),
-                    estimatedDeliveryDays = quote.EstimatedDeliveryDays,
-                    estimatedDeliveryDate = quote.EstimatedDeliveryDate.ToString("dd MMMM yyyy dddd")
-                });
-            }
-            catch (BusinessException ex)
-            {
-                return BadRequest(new { errors = new[] { ex.Message } });
-            }
+                desi = quote.Desi.ToString("N2"),
+                chargeableWeight = quote.ChargeableWeight.ToString("N2"),
+                distanceType = quote.DistanceType.GetDisplayName(),
+                basePrice = quote.BasePrice.ToString("C2"),
+                extraWeightPrice = quote.ExtraWeightPrice.ToString("C2"),
+                additionalServicesPrice = quote.AdditionalServicesPrice.ToString("C2"),
+                totalPrice = quote.TotalPrice.ToString("C2"),
+                estimatedDeliveryDays = quote.EstimatedDeliveryDays,
+                estimatedDeliveryDate = quote.EstimatedDeliveryDate.ToString("dd MMMM yyyy dddd")
+            });
+
         }
 
         public async Task<IActionResult> Detail(Guid id)

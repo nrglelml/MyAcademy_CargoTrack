@@ -1,9 +1,29 @@
 ﻿@{
     ViewData["Title"] = "Sunucu Hatası";
     Layout = "~/Views/Shared/_UILayout.cshtml";
+
     ViewData["ErrorIcon"] = "report";
     ViewData["ErrorCode"] = "500";
     ViewData["ErrorHeading"] = "Beklenmeyen bir hata oluştu";
     ViewData["ErrorMessage"] = "İsteğinizi işlerken bir sorun yaşandı. Lütfen biraz sonra tekrar deneyin.";
+
+    var traceId = ViewData["TraceId"] as string;
+    var exceptionDetail = ViewData["ExceptionDetail"] as string;
 }
+
 <partial name="_ErrorCard" view-data="ViewData" />
+
+@* Destek için hata kodu: log kaydı bu kodla bulunur *@
+@if (traceId is not null)
+{
+    <p class="text-center text-sm text-outline -mt-10 mb-8">Hata kodu: <span class="font-mono">@traceId</span></p>
+}
+
+@* Yalnızca geliştirme ortamında: hatanın ayrıntısı *@
+@if (exceptionDetail is not null)
+{
+    <details class="max-w-4xl mx-auto mb-12 bg-surface-container-high rounded-lg p-4 text-left">
+        <summary class="cursor-pointer font-semibold">Hata ayrıntısı (yalnızca geliştirme ortamında görünür)</summary>
+        <pre class="mt-3 text-xs whitespace-pre-wrap overflow-x-auto">@exceptionDetail</pre>
+    </details>
+}

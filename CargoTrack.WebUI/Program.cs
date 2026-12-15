@@ -2,17 +2,12 @@
 using CargoTrack.Business.Extensions;
 using CargoTrack.Business.Mappings;
 using CargoTrack.Business.Seed;
-using CargoTrack.Business.Services.Abouts;
-using CargoTrack.Business.Services.Branches;
-using CargoTrack.Business.Services.Cargos;
-using CargoTrack.Business.Services.Cities;
 using CargoTrack.Business.Services.CurrentUsers;
-using CargoTrack.Business.Services.Users;
 using CargoTrack.DataAccess.Context;
 using CargoTrack.DataAccess.Extensions;
 using CargoTrack.DataAccess.Seed;
 using CargoTrack.Entity.Entities;
-using CargoTrack.WebUI.Filters;
+using CargoTrack.WebUI.ExceptionHandling;
 using CargoTrack.WebUI.Services;
 using FluentValidation;
 using FluentValidation.AspNetCore;
@@ -54,22 +49,34 @@ builder.Services.ConfigureApplicationCookie(config =>
 });
 
 
-builder.Services.AddControllersWithViews(options =>
-{
-    // NotFound / Forbidden / BusinessRule hatalarını ilgili hata sayfasına çevirir
-    options.Filters.Add<BusinessExceptionFilter>();
-});
+builder.Services.AddControllersWithViews();
+
+// Global hata yönetimi: tüm yakalanmayan hatalar GlobalExceptionHandler'dan geçer (loglama + JSON / hata sayfası)
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+
+
+
 MapsterConfig.RegisterMappings();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Global hata yakalama her ortamda açık (geliştirmede 500 sayfası hata ayrıntısını da gösterir).
+// Sayfa isteklerinde /ErrorPages/Error çalışır; fetch isteklerine GlobalExceptionHandler JSON döner.
+app.UseExceptionHandler(new ExceptionHandlerOptions
+{
+    ExceptionHandlingPath = "/ErrorPages/Error",
+    // NotFoundException için hata sayfası 404 döner; bu ayar olmadan .NET 404 cevabını
+    // "hata sayfası bulunamadı" sayıp orijinal hatayı tekrar fırlatır
+    AllowStatusCode404Response = true
+});
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/ErrorPages/ServerError");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
 
 // 404, 403 vb. durum kodlarında ilgili hata sayfası
 app.UseStatusCodePagesWithReExecute("/ErrorPages/Status/{0}");
