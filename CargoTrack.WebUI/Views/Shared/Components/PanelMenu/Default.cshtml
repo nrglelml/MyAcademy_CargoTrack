@@ -1,0 +1,22 @@
+﻿@model PanelMenuViewModel
+
+<nav class="panel-menu" aria-label="@Model.PanelTitle menüsü">
+    @foreach (var group in Model.Sections)
+    {
+        if (group.Header is not null)
+        {
+            <div class="panel-menu-header">@group.Header</div>
+        }
+        <ul class="list-unstyled mb-2">
+            @foreach (var item in group.Items)
+            {
+                <li>
+                    <a href="@item.Url" class="panel-menu-link @(item.IsActive ? "active" : "")" aria-current="@(item.IsActive ? "page" : null)">
+                        <span class="material-symbols-outlined">@item.Icon</span>
+                        <span>@item.Text</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</nav>

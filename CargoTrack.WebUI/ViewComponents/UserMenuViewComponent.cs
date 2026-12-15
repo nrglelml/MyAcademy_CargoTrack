@@ -9,9 +9,11 @@ namespace CargoTrack.WebUI.ViewComponents
 
     public class UserMenuViewComponent(UserManager<AppUser> _userManager) : ViewComponent
     {
-        public async Task<IViewComponentResult> InvokeAsync()
+        public async Task<IViewComponentResult> InvokeAsync(string variant = "public")
         {
             var model = new UserMenuViewModel();
+
+            var viewName = variant == "panel" ? "Panel" : "Default";
 
             if (User.Identity?.IsAuthenticated != true)
                 return View(model);
@@ -43,7 +45,7 @@ namespace CargoTrack.WebUI.ViewComponents
                 model.Links.Add(new("Kargolarım", "/User/Dashboard/Index", "package_2"));
             }
 
-            return View(model);
+            return View(viewName,model);
         }
     }
 }

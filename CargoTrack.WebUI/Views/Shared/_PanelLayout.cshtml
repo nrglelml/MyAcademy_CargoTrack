@@ -1,0 +1,91 @@
+﻿@{
+    var panelTitle = ViewData["PanelTitle"] as string ?? "Panel";
+    var homeUrl = ViewData["PanelHomeUrl"] as string ?? "/";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · CargoTrack @panelTitle</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="panel-body">
+    <aside class="panel-sidebar" id="panelSidebar">
+        <a class="panel-brand" href="@homeUrl">
+            <span class="material-symbols-outlined">package_2</span>
+            <span>CargoTrack<small>@panelTitle</small></span>
+        </a>
+
+     
+        @await Component.InvokeAsync("PanelMenu")
+
+        <div class="panel-sidebar-footer">
+            <a href="/Default/Index">
+                <span class="material-symbols-outlined">public</span>
+                Siteye dön
+            </a>
+        </div>
+    </aside>
+    <div class="panel-backdrop" onclick="document.body.classList.remove('menu-open')"></div>
+
+    <div class="panel-main">
+        <header class="panel-topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="panel-menu-toggle" aria-label="Menüyü aç"
+                        onclick="document.body.classList.toggle('menu-open')">
+                    <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+                </button>
+                <div class="panel-breadcrumb">
+                    @panelTitle
+                    @if (ViewData["Title"] is string title)
+                    {
+                        <span class="mx-1">/</span>
+                    
+                        <strong>@title</strong>
+                    }
+                </div>
+            </div>
+
+            @await Component.InvokeAsync("UserMenu", new { variant = "panel" })
+        </header>
+
+        <main class="panel-content">
+            @* İşlem sonuç mesajları (controller'larda TempData ile) *@
+            @if (TempData["success"] is string success)
+            {
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="status">
+                    <span class="material-symbols-outlined">check_circle</span>
+                    <div>@success</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["info"] is string info)
+            {
+                <div class="alert alert-info alert-dismissible fade show d-flex align-items-center gap-2" role="status">
+                    <span class="material-symbols-outlined">info</span>
+                    <div>@info</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["error"] is string error)
+            {
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                    <span class="material-symbols-outlined">error</span>
+                    <div>@error</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
