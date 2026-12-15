@@ -1,0 +1,96 @@
+﻿@using CargoTrack.DTO.DTOs.BranchDtos
+@using CargoTrack.DTO.DTOs.CityDtos
+@model List<ResultBranchDto>
+@{
+    ViewData["Title"] = "Şubelerimiz";
+    Layout = "~/Views/Shared/_UILayout.cshtml";
+
+    var cities = (List<CityDto>)ViewBag.Cities;
+    var selectedCityId = ViewBag.SelectedCityId as Guid?;
+    var groups = Model.GroupBy(b => b.City.Name).ToList();
+}
+
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+    <div>
+        <h1 class="font-headline-lg text-headline-lg text-primary-container mb-2">Şubelerimiz</h1>
+        <p class="text-on-surface-variant font-body-md">
+            @cities.Count şehirde @Model.Count şubemizle hizmetinizdeyiz. Kargonuzu size en yakın şubeden gönderebilirsiniz.
+        </p>
+    </div>
+
+    @* Şehir filtresi: seçilince sayfa yeniden yüklenir *@
+    <form method="get" class="w-full md:w-64">
+        <label for="cityId" class="sr-only">Şehir</label>
+        <select id="cityId" name="cityId" onchange="this.form.submit()"
+                class="w-full border border-outline-variant rounded-lg px-4 py-2.5 bg-white text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option value="">Tüm şehirler</option>
+            @foreach (var city in cities)
+            {
+                <option value="@city.Id" selected="@(city.Id == selectedCityId)">@city.Name</option>
+            }
+        </select>
+        <noscript><button class="mt-2 text-sm text-primary font-semibold">Filtrele</button></noscript>
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="bg-white rounded-lg border border-dashed border-outline-variant p-10 text-center text-on-surface-variant">
+        <span class="material-symbols-outlined text-[40px] text-outline mb-2">store</span>
+        <p class="font-body-md">Şu an listelenecek aktif şube bulunmuyor.</p>
+    </div>
+}
+else
+{
+    <div class="flex flex-col gap-10">
+        @foreach (var group in groups)
+        {
+            <section>
+                <div class="flex items-center gap-2 mb-4">
+                    <span class="material-symbols-outlined text-secondary-container filled-icon">location_city</span>
+                    <h2 class="font-headline-md text-xl text-on-background">@group.Key</h2>
+                    <span class="text-sm text-outline">(@group.Count() şube)</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+                    @foreach (var branch in group)
+                    {
+                        <div class="bg-white rounded-xl border border-outline-variant shadow-sm p-5 flex flex-col gap-3 hover:shadow-md transition-shadow">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary-container">
+                                    <span class="material-symbols-outlined">store</span>
+                                </div>
+                                <h3 class="font-semibold text-on-background">@branch.Name</h3>
+                            </div>
+
+                            <div class="flex items-start gap-2 text-sm text-on-surface-variant">
+                                <span class="material-symbols-outlined text-[18px] text-outline">location_on</span>
+                                <span>@(string.IsNullOrWhiteSpace(branch.Address) ? $"{branch.City.Name}" : branch.Address)</span>
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(branch.PhoneNumber))
+                            {
+                                <a href="tel:@branch.PhoneNumber" class="flex items-center gap-2 text-sm text-primary hover:underline">
+                                    <span class="material-symbols-outlined text-[18px]">call</span>
+                                    @branch.PhoneNumber
+                                </a>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(branch.Address))
+                            {
+                                @* Harita: adres Google Haritalar'da açılır *@
+                                <a href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString($"{branch.Address}, {branch.City.Name}")"
+                                   target="_blank" rel="noopener"
+                                   class="mt-auto pt-3 border-t border-outline-variant/50 flex items-center gap-1 text-sm font-semibold text-on-surface-variant hover:text-primary">
+                                    <span class="material-symbols-outlined text-[18px]">map</span>
+                                    Haritada göster
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+}

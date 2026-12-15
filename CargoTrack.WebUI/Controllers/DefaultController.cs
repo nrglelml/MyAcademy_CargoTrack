@@ -1,4 +1,6 @@
-﻿using CargoTrack.Business.Services.Cargos;
+﻿using CargoTrack.Business.Services.Abouts;
+using CargoTrack.Business.Services.Branches;
+using CargoTrack.Business.Services.Cargos;
 using CargoTrack.DTO.DTOs.CargoDtos;
 using CargoTrack.WebUI.Helpers;
 using CargoTrack.WebUI.Services;
@@ -6,7 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CargoTrack.WebUI.Controllers
 {
-    public class DefaultController(ICargoService _cargoService, IQRCodeService _qrCodeService) : Controller
+    public class DefaultController(ICargoService _cargoService, IQRCodeService _qrCodeService, IBranchService _branchService,
+                               IAboutService _aboutService) : Controller
     {
         public async Task<IActionResult> IndexAsync()
         {
@@ -59,6 +62,33 @@ namespace CargoTrack.WebUI.Controllers
 
             var trackingUrl = Url.Action(nameof(CargoDetails), "Default", new { trackCode }, Request.Scheme)!;
             return File(_qrCodeService.GeneratePng(trackingUrl), "image/png");
+        }
+
+        public async Task<IActionResult> Branches(Guid? cityId)
+        {
+            var activeBranches = (await _branchService.GetAllAsync())
+                .Where(b => b.IsActive)
+                .ToList();
+
+            // Şehir filtresi yalnızca şubesi olan şehirleri listeler
+            ViewBag.Cities = activeBranches
+                .Select(b => b.City)
+                .DistinctBy(c => c.Id)
+                .OrderBy(c => c.Name)
+                .ToList();
+            ViewBag.SelectedCityId = cityId;
+
+            var branches = activeBranches
+                .Where(b => cityId is null || b.CityId == cityId)
+                .OrderBy(b => b.City.Name).ThenBy(b => b.Name)
+                .ToList();
+
+            return View(branches);
+        }
+
+        public async Task<IActionResult> About()
+        {
+            return View(await _aboutService.GetFirstAsync());
         }
     }
 }

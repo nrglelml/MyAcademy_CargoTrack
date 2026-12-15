@@ -1,0 +1,42 @@
+﻿@model CargoTrack.WebUI.Models.UserMenuViewModel
+
+@if (!Model.IsAuthenticated)
+{
+    <div class="flex items-center gap-3">
+        <a href="/Register/Index" class="hidden sm:inline text-on-surface-variant hover:text-primary font-semibold">Kayıt Ol</a>
+        <a href="/Login/Index" class="bg-primary-container text-on-primary px-5 py-2.5 rounded-DEFAULT font-semibold flex items-center gap-2 hover:bg-primary transition-colors">
+            <span class="material-symbols-outlined text-sm">login</span>
+            Giriş Yap
+        </a>
+    </div>
+}
+else
+{
+    <details class="relative user-menu">
+        <summary class="list-none cursor-pointer flex items-center gap-2 rounded-full pl-1 pr-3 py-1 hover:bg-surface-container-low transition-colors [&::-webkit-details-marker]:hidden">
+            <span class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-sm">@Model.Initials</span>
+            <span class="hidden sm:flex flex-col leading-tight text-left">
+                <span class="font-semibold text-on-background text-sm">@Model.FullName</span>
+                <span class="text-xs text-outline">@Model.RoleLabel</span>
+            </span>
+            <span class="material-symbols-outlined text-outline text-sm">expand_more</span>
+        </summary>
+
+        <div class="absolute right-0 mt-2 w-60 bg-white border border-outline-variant rounded-lg shadow-lg py-2 z-50">
+            @foreach (var link in Model.Links)
+            {
+                <a href="@link.Url" class="flex items-center gap-3 px-4 py-2 text-on-background hover:bg-surface-container-low">
+                    <span class="material-symbols-outlined text-[20px] text-outline">@link.Icon</span>
+                    @link.Text
+                </a>
+            }
+            <div class="border-t border-outline-variant my-2"></div>
+            <form method="post" asp-area="" asp-controller="Login" asp-action="Logout">
+                <button type="submit" class="w-full flex items-center gap-3 px-4 py-2 text-[#c62828] hover:bg-[#ffebee] text-left">
+                    <span class="material-symbols-outlined text-[20px]">logout</span>
+                    Çıkış Yap
+                </button>
+            </form>
+        </div>
+    </details>
+}

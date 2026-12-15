@@ -1,0 +1,51 @@
+﻿@using CargoTrack.DTO.DTOs.AboutDtos
+@model ResultAboutDto?
+@{
+    ViewData["Title"] = "Hakkımızda";
+    Layout = "~/Views/Shared/_UILayout.cshtml";
+}
+
+@if (Model is null)
+{
+    <div class="max-w-2xl mx-auto bg-white rounded-xl border border-dashed border-outline-variant p-10 text-center">
+        <div class="w-14 h-14 rounded-full bg-surface-container flex items-center justify-center text-outline mx-auto mb-4">
+            <span class="material-symbols-outlined text-[28px]">info</span>
+        </div>
+        <h1 class="font-headline-md text-headline-md text-on-background mb-2">Hakkımızda</h1>
+        <p class="text-on-surface-variant">Hakkımızda bilgisi henüz eklenmemiş.</p>
+        <a href="/Default/Index" class="inline-flex items-center gap-1 mt-6 text-primary font-semibold hover:underline">
+            <span class="material-symbols-outlined text-sm">arrow_back</span>
+            Kargo takibe dön
+        </a>
+    </div>
+}
+else
+{
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "lg:col-span-12 max-w-3xl" : "lg:col-span-7")">
+            <p class="font-label-caps text-label-caps text-secondary uppercase mb-3">Hakkımızda</p>
+            <h1 class="font-headline-lg text-headline-lg text-primary-container mb-6">@Model.Title</h1>
+            @foreach (var paragraph in (Model.Description ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                <p class="font-body-lg text-body-lg text-on-surface-variant mb-4">@paragraph</p>
+            }
+            <div class="flex flex-wrap gap-3 mt-8">
+                <a href="/Default/Index" class="bg-secondary-container text-on-secondary px-6 py-2.5 rounded-lg font-semibold flex items-center gap-2 hover:bg-opacity-90">
+                    <span class="material-symbols-outlined">search</span>
+                    Kargo Takip
+                </a>
+                <a href="/Default/Branches" class="bg-surface-container-high text-primary-container px-6 py-2.5 rounded-lg font-semibold flex items-center gap-2 hover:bg-surface-container-highest">
+                    <span class="material-symbols-outlined">store</span>
+                    Şubelerimiz
+                </a>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <div class="lg:col-span-5">
+                <img src="@Model.ImageUrl" alt="@Model.Title" class="w-full aspect-[4/3] object-cover rounded-xl shadow-sm border border-outline-variant/30" />
+            </div>
+        }
+    </div>
+}

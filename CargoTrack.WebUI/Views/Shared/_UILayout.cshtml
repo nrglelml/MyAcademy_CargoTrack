@@ -1,17 +1,23 @@
 ﻿@{
-    Layout = null;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    string NavClass(params string[] actions)
+    {
+        var isActive = controller == "Default" && actions.Contains(action);
+        return isActive
+            ? "text-secondary font-bold border-b-2 border-secondary pb-1"
+            : "text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors px-2 py-1 rounded";
+    }
 }
-
 <!DOCTYPE html>
-
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>CargoTrack - Kargo Takip</title>
+    <title>@(ViewData["Title"] is string title ? $"{title} · CargoTrack" : "CargoTrack - Kargo Takip")</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" />
     <script id="tailwind-config">
         tailwind.config = {
@@ -120,45 +126,89 @@
         .filled-icon {
             font-variation-settings: 'FILL' 1;
         }
+
+        .progress-bar-bg {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-bar-fill {
+            background-color: #fd8b00;
+            transition: width .4s ease;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 11px;
+            top: 28px;
+            bottom: 4px;
+            width: 2px;
+            background-color: #c4c6ce;
+        }
+
+        <details> 
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
     </style>
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="min-h-screen flex flex-col">
     <!-- TopNavBar -->
-    <nav class="bg-surface dark:bg-primary-container font-body-md text-body-md docked full-width top-0 border-b border-outline-variant dark:border-on-primary-container shadow-sm">
-        <div class="flex justify-between items-center px-gutter py-4 max-w-container-max-width mx-auto">
-            <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary dark:text-primary-fixed">package_2</span>
-                <span class="font-headline-md text-headline-md font-bold text-on-background dark:text-surface-bright">CargoTrack</span>
-            </div>
+    <nav class="bg-surface font-body-md text-body-md border-b border-outline-variant shadow-sm print:hidden">
+        <div class="flex justify-between items-center gap-4 px-gutter py-4 max-w-container-max-width mx-auto">
+            <a href="/Default/Index" class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">package_2</span>
+                <span class="font-headline-md text-headline-md font-bold text-on-background">CargoTrack</span>
+            </a>
+
             <div class="hidden md:flex gap-6 items-center">
-                <a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-tertiary-container transition-colors px-2 py-1 rounded" href="/Default/Index">Ana Sayfa</a>
-                <a class="text-secondary dark:text-secondary-fixed-dim font-bold border-b-2 border-secondary pb-1" href="#">Kargo Takip</a>
-                <a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-tertiary-container transition-colors px-2 py-1 rounded" href="#">Şubelerimiz</a>
-                <a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-tertiary-container transition-colors px-2 py-1 rounded" href="#">Hizmetlerimiz</a>
-                <a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-tertiary-container transition-colors px-2 py-1 rounded" href="#">Hakkımızda</a>
-                <a class="text-on-surface-variant dark:text-on-primary-container hover:text-primary dark:hover:text-primary-fixed hover:bg-surface-container-low dark:hover:bg-tertiary-container transition-colors px-2 py-1 rounded" href="#">İletişim</a>
+                <a class="@NavClass("Index", "CargoDetails")" href="/Default/Index">Kargo Takip</a>
+                <a class="@NavClass("Branches")" href="/Default/Branches">Şubelerimiz</a>
+                <a class="@NavClass("About")" href="/Default/About">Hakkımızda</a>
             </div>
-            <button class="bg-primary-container text-on-primary px-6 py-2.5 rounded-DEFAULT font-semibold flex items-center gap-2 scale-95 active:opacity-80 transition-transform hover:bg-primary">
-                <span class="material-symbols-outlined text-sm">send</span>
-                Kargo Gönder
-            </button>
+
+            <div class="flex items-center gap-2">
+                @await Component.InvokeAsync("UserMenu")
+
+                @* Mobil menü *@
+                <details class="relative md:hidden">
+                    <summary class="list-none cursor-pointer p-2 rounded hover:bg-surface-container-low" aria-label="Menü">
+                        <span class="material-symbols-outlined">menu</span>
+                    </summary>
+                    <div class="absolute right-0 mt-2 w-48 bg-white border border-outline-variant rounded-lg shadow-lg py-2 z-50 flex flex-col">
+                        <a class="px-4 py-2 hover:bg-surface-container-low" href="/Default/Index">Kargo Takip</a>
+                        <a class="px-4 py-2 hover:bg-surface-container-low" href="/Default/Branches">Şubelerimiz</a>
+                        <a class="px-4 py-2 hover:bg-surface-container-low" href="/Default/About">Hakkımızda</a>
+                    </div>
+                </details>
+            </div>
         </div>
     </nav>
+
     <!-- Main Content -->
     <main class="flex-grow max-w-container-max-width mx-auto w-full px-margin-mobile md:px-gutter py-section-padding">
         @RenderBody()
     </main>
+
     <!-- Footer -->
-    <footer class="bg-primary-container dark:bg-primary font-body-md text-body-md full-width bottom flex flex-col md:flex-row justify-between items-center px-gutter py-8 w-full mt-auto">
-        <div class="text-surface-bright font-body-md text-body-md mb-4 md:mb-0 opacity-90">
-            © 2024 CargoTrack Lojistik A.Ş. Tüm hakları saklıdır.
+    <footer class="bg-primary-container font-body-md text-body-md flex flex-col md:flex-row justify-between items-center gap-4 px-gutter py-8 w-full mt-auto print:hidden">
+        <div class="text-surface-bright opacity-90">
+            © @DateTime.Now.Year CargoTrack Lojistik A.Ş. Tüm hakları saklıdır.
         </div>
         <div class="flex flex-wrap gap-4 md:gap-6 justify-center">
-            <a class="text-on-primary-container dark:text-primary-fixed-dim opacity-80 hover:opacity-100 hover:text-secondary-container dark:hover:text-secondary-fixed transition-colors" href="#">Gizlilik Politikası</a>
-            <a class="text-on-primary-container dark:text-primary-fixed-dim opacity-80 hover:opacity-100 hover:text-secondary-container dark:hover:text-secondary-fixed transition-colors" href="#">Kullanım Şartları</a>
-            <a class="text-on-primary-container dark:text-primary-fixed-dim opacity-80 hover:opacity-100 hover:text-secondary-container dark:hover:text-secondary-fixed transition-colors" href="#">KVKK Aydınlatma Metni</a>
-            <a class="text-on-primary-container dark:text-primary-fixed-dim opacity-80 hover:opacity-100 hover:text-secondary-container dark:hover:text-secondary-fixed transition-colors" href="#">Sıkça Sorulan Sorular</a>
+            <a class="text-on-primary-container opacity-80 hover:opacity-100 hover:text-secondary-container transition-colors" href="/Default/Index">Kargo Takip</a>
+            <a class="text-on-primary-container opacity-80 hover:opacity-100 hover:text-secondary-container transition-colors" href="/Default/Branches">Şubelerimiz</a>
+            <a class="text-on-primary-container opacity-80 hover:opacity-100 hover:text-secondary-container transition-colors" href="/Default/About">Hakkımızda</a>
         </div>
     </footer>
+
+    <script>
+        document.addEventListener('click', e => {
+            document.querySelectorAll('details[open]').forEach(d => {
+                if (!d.contains(e.target)) d.removeAttribute('open');
+            });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
