@@ -12,4 +12,6 @@ namespace CargoTrack.WebUI.Models
     public record StatCardModel(string Label, string Value, string Icon,
                                 string? Hint = null, string Tone = "default", string? Url = null);
     public record CargoStatusBadgeModel(CargoStatus Status, bool IsDelayed = false);
+    public record CargoStepsModel(CargoStatus Status,
+                                 IEnumerable<CargoStatus> Reached);
 }

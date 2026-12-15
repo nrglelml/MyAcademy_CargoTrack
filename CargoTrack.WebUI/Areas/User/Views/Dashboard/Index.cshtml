@@ -1,115 +1,137 @@
-﻿@model PagedResult<ResultCargoDto>
+﻿@model CargoTrack.DataAccess.Common.PagedResult<ResultCargoDto>
 @{
     ViewData["Title"] = "Kargolarım";
     var filter = (CargoListFilterDto)ViewBag.Filter;
     var summary = (UserDashboardSummaryDto)ViewBag.Summary;
 
     // Müşteri için yön sekmelerinin adları
-    var tabs = new (CargoDirection Direction, string Title)[]
+    var tabs = new (CargoDirection Direction, string Title, string Icon)[]
     {
-        (CargoDirection.All, "Tümü"),
-        (CargoDirection.Outgoing, "Gönderdiklerim"),
-        (CargoDirection.Incoming, "Bana Gelenler")
+        (CargoDirection.All, "Tümü", "swap_vert"),
+        (CargoDirection.Outgoing, "Gönderdiklerim", "north_east"),
+        (CargoDirection.Incoming, "Bana Gelenler", "south_west")
+    };
+
+    // Aktif / geçmiş (teslim edilmiş veya iade edilmiş) seçimi
+    var periods = new (bool? Completed, string Title)[]
+    {
+        (null, "Tümü"), (false, "Yolda"), (true, "Geçmiş")
     };
 }
 
-<h3 class="mb-3">Kargolarım</h3>
-@* Özet kartları: sayıya tıklayınca ilgili liste açılır *@
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel("Kargolarım", "Gönderdiğiniz ve size gelen kargoların güncel durumu.", "Kargo Sorgula", "/Default/Index", "search"))
+
 <div class="row g-3 mb-4">
-    <div class="col-md-3 col-6">
-        <a class="card h-100 text-decoration-none text-dark" asp-action="Index" asp-route-Direction="Incoming" asp-route-Completed="false">
-            <div class="card-body">
-                <div class="text-muted small">Bana Gelen (yolda)</div>
-                <div class="fs-3 fw-semibold">@summary.ActiveIncoming</div>
-            </div>
-        </a>
+    <div class="col-sm-6 col-lg-3">
+        @await Html.PartialAsync("_StatCard", new StatCardModel("Bana Gelen", summary.ActiveIncoming.ToString(), "south_west", "Yolda olan", "info", "/User/Dashboard/Index?Direction=Incoming&Completed=false"))
     </div>
-    <div class="col-md-3 col-6">
-        <a class="card h-100 text-decoration-none text-dark" asp-action="Index" asp-route-Direction="Outgoing" asp-route-Completed="false">
-            <div class="card-body">
-                <div class="text-muted small">Gönderdiğim (yolda)</div>
-                <div class="fs-3 fw-semibold">@summary.ActiveSent</div>
-            </div>
-        </a>
+    <div class="col-sm-6 col-lg-3">
+        @await Html.PartialAsync("_StatCard", new StatCardModel("Gönderdiğim", summary.ActiveSent.ToString(), "north_east", "Yolda olan", "default", "/User/Dashboard/Index?Direction=Outgoing&Completed=false"))
     </div>
-    <div class="col-md-6">
+    <div class="col-lg-6">
         @if (summary.NextDelivery is { } next)
         {
-            <a class="card h-100 text-decoration-none text-dark border-primary" asp-action="Detail" asp-route-id="@next.Id">
-                <div class="card-body">
-                    <div class="text-muted small">Sıradaki teslimat</div>
-                    <div class="fw-semibold">@next.TrackCode · @next.SenderFullName</div>
-                    <div class="small">
-                        <span class="badge @CargoStatusUi.BadgeClass(next.CargoStatus)">@next.CargoStatus.GetDisplayName()</span>
-                        Tahmini teslim: <strong>@CargoStatusUi.FriendlyDate(next.EstimatedDeliveryDate)</strong>
-                        @if (next.IsDelayed)
-                        {
-                            <span class="badge bg-danger">Gecikmede</span>
-                        }
-                    </div>
+            <a class="next-card" asp-action="Detail" asp-route-id="@next.Id">
+                <div class="stat-icon"><span class="material-symbols-outlined">@CargoStatusUi.Icon(next.CargoStatus)</span></div>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="next-label">Sıradaki teslimat</div>
+                    <div class="next-date">@CargoStatusUi.FriendlyDate(next.EstimatedDeliveryDate)</div>
+                    <div class="small text-truncate" style="color:#d3e3ff">@next.TrackCode · @next.SenderFullName · @next.CargoStatus.GetDisplayName()</div>
                 </div>
+                @if (next.IsDelayed)
+                {
+                    <span class="badge tone-danger">Gecikmede</span>
+                }
+                <span class="material-symbols-outlined">chevron_right</span>
             </a>
         }
         else
         {
-            <a class="card h-100 text-decoration-none text-dark" asp-action="Index" asp-route-Completed="true">
-                <div class="card-body">
-                    <div class="text-muted small">Yolda size gelen kargo yok</div>
-                    <div class="small">Geçmiş teslimatlar: <strong>@summary.Completed</strong></div>
-                </div>
-            </a>
+            @await Html.PartialAsync("_StatCard", new StatCardModel("Geçmiş Teslimatlar", summary.Completed.ToString(), "inventory", "Yolda size gelen kargo yok", "success", "/User/Dashboard/Index?Completed=true"))
         }
     </div>
 </div>
 
-<ul class="nav nav-tabs mb-3">
-    @foreach (var tab in tabs)
-    {
-        <li class="nav-item">
-            <a class="nav-link @(filter.Direction == tab.Direction  ? "active" : "")"
-               asp-action="Index" asp-route-Direction="@tab.Direction" asp-route-Completed="@filter.Completed">@tab.Title</a>
-        </li>
-    }
-</ul>
-@* Aktif / geçmiş (teslim edilmiş veya iade edilmiş) kargolar *@
-<div class="btn-group btn-group-sm mb-3">
-    <a class="btn @(filter.Completed is null ? "btn-dark" : "btn-outline-dark")"
-       asp-action="Index" asp-route-Direction="@filter.Direction">Tümü</a>
-    <a class="btn @(filter.Completed == false ? "btn-dark" : "btn-outline-dark")"
-       asp-action="Index" asp-route-Direction="@filter.Direction" asp-route-Completed="false">Aktif</a>
-    <a class="btn @(filter.Completed == true ? "btn-dark" : "btn-outline-dark")"
-       asp-action="Index" asp-route-Direction="@filter.Direction" asp-route-Completed="true">Geçmiş Teslimatlar</a>
+@* Yön ve dönem seçimi; birbirini korur *@
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div class="segmented">
+        @foreach (var tab in tabs)
+        {
+            <a class="@(filter.Direction == tab.Direction ? "active" : "")"
+               asp-action="Index" asp-route-Direction="@tab.Direction" asp-route-Completed="@filter.Completed" asp-route-Search="@filter.Search">
+                <span class="material-symbols-outlined">@tab.Icon</span>@tab.Title
+            </a>
+        }
+    </div>
+    <div class="segmented">
+        @foreach (var period in periods)
+        {
+            <a class="@(filter.Completed == period.Completed ? "active" : "")"
+               asp-action="Index" asp-route-Direction="@filter.Direction" asp-route-Completed="@period.Completed" asp-route-Search="@filter.Search">@period.Title</a>
+        }
+    </div>
 </div>
+
+<form method="get" asp-action="Index" class="mb-3" style="max-width:420px">
+    <input type="hidden" name="Direction" value="@filter.Direction" />
+    @if (filter.Completed is not null)
+    {
+        <input type="hidden" name="Completed" value="@filter.Completed.ToString()!.ToLower()" />
+    }
+    <div class="input-group">
+        <span class="input-group-text bg-white"><span class="material-symbols-outlined text-muted">search</span></span>
+        <input type="search" name="Search" value="@filter.Search" class="form-control" placeholder="Takip no veya ad soyad ile ara" />
+    </div>
+</form>
 
 @if (!Model.Items.Any())
 {
-    <div class="alert alert-secondary">Bu listede kargo bulunmuyor.</div>
+    <div class="table-card">
+        @await Html.PartialAsync("_EmptyState", new EmptyStateModel("inventory_2", "Bu listede kargo yok",
+        filter.Completed == true ? "Teslim edilmiş veya iade edilmiş kargonuz bulunmuyor." : "Size gelen veya gönderdiğiniz bir kargo olduğunda burada görünür.",
+        "Kargo Sorgula", "/Default/Index"))
+</div>
 }
 else
 {
-    <div class="list-group mb-3">
+    <div class="cargo-list mb-3">
         @foreach (var cargo in Model.Items)
         {
-
-            <a class="list-group-item list-group-item-action" asp-action="Detail" asp-route-id="@cargo.Id">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="fw-semibold">@cargo.TrackCode</div>
-                        <div class="small text-muted">@cargo.SenderFullName → @cargo.ReceiverFullName</div>
-                        <div class="small text-muted">@cargo.OriginBranchName → @cargo.DestinationBranchName</div>
-                    </div>
-                    <div class="text-end">
-                        <span class="badge @CargoStatusUi.BadgeClass(cargo.CargoStatus)">@cargo.CargoStatus.GetDisplayName()</span>
-                        @if (cargo.IsDelayed)
-                        {
-                            <span class="badge bg-danger">Gecikmede</span>
-                        }
-                        <div class="small text-muted mt-1">Tahmini teslim: @cargo.EstimatedDeliveryDate.ToString("dd.MM.yyyy")</div>
+            <a class="cargo-row" asp-action="Detail" asp-route-id="@cargo.Id">
+                <span class="cargo-row-icon @CargoStatusUi.BadgeClass(cargo.CargoStatus)">
+                    <span class="material-symbols-outlined">@CargoStatusUi.Icon(cargo.CargoStatus)</span>
+                </span>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="track-code">@cargo.TrackCode</div>
+                    <div class="small text-truncate">@cargo.SenderFullName <span class="text-muted">→</span> @cargo.ReceiverFullName</div>
+                    <div class="route-line text-muted mt-1">
+                        <span>@cargo.OriginBranchName</span>
+                        <span class="material-symbols-outlined">arrow_forward</span>
+                        <span>@cargo.DestinationBranchName</span>
                     </div>
                 </div>
+                <div class="text-end">
+                    <div class="d-flex flex-wrap justify-content-end gap-1">
+                        @await Html.PartialAsync("_CargoStatusBadge", new CargoStatusBadgeModel(cargo.CargoStatus, cargo.IsDelayed))
+                    </div>
+                    <div class="small text-muted mt-1">
+                        @if (cargo.CargoStatus is CargoStatus.Delivered or CargoStatus.ReturnedToSender)
+                        {
+                            <span>Gönderim: @cargo.ShipmentDate.ToString("dd.MM.yyyy")</span>
+                        }
+                        else
+                        {
+                            <span class="@(cargo.IsDelayed ? "text-danger fw-semibold" : "")">Tahmini teslim: @CargoStatusUi.FriendlyDate(cargo.EstimatedDeliveryDate)</span>
+                        }
+                    </div>
+                </div>
+                <span class="material-symbols-outlined text-muted d-none d-sm-inline">chevron_right</span>
             </a>
         }
     </div>
 
-    <partial name="_Pagination" model="PaginationModel.From(Model)" />
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="small text-muted">Toplam @Model.TotalCount kargo</span>
+        <partial name="_Pagination" model="PaginationModel.From(Model)" />
+    </div>
 }

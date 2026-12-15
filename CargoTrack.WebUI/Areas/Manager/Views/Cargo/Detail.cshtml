@@ -3,28 +3,7 @@
     var cargo = Model.Cargo;
     ViewData["Title"] = cargo.TrackCode;
 
-    var isReturn = cargo.CargoStatus is CargoStatus.ReturnInProgress or CargoStatus.ReturnedToSender;
-    var steps = new List<(string Label, string Icon, CargoStatus[] Matches)>
-    {
-        ("Kabul", "inventory_2", new[] { CargoStatus.Created, CargoStatus.AtOriginBranch }),
-        ("Transfer Merkezi", "swap_horiz", new[] { CargoStatus.InTransferCenter }),
-        ("Varış Şubesi", "store", new[] { CargoStatus.AtDestinationBranch }),
-        ("Dağıtım", "local_shipping", new[] { CargoStatus.OutForDelivery, CargoStatus.DeliveryFailed }),
-        isReturn ? ("İade", "undo", new[] { CargoStatus.ReturnInProgress, CargoStatus.ReturnedToSender })
-                 : ("Teslim", "check_circle", new[] { CargoStatus.Delivered })
-    };
-    var reached = cargo.Movements.Select(m => m.ToStatus).Append(cargo.CargoStatus).ToHashSet();
-    var currentIndex = steps.FindIndex(s => s.Matches.Contains(cargo.CargoStatus));
     var finished = cargo.CargoStatus is CargoStatus.Delivered or CargoStatus.ReturnedToSender;
-
-    string StepClass(int index)
-    {
-        if (index < currentIndex || (index == currentIndex && finished))
-            return steps[index].Matches.Any(reached.Contains) ? "done" : "skipped"; // ör. transfer merkezine uğramayan kargo
-        if (index == currentIndex)
-            return cargo.CargoStatus is CargoStatus.DeliveryFailed or CargoStatus.ReturnInProgress ? "problem" : "current";
-        return "";
-    }
 }
 
 <a asp-action="Index" class="small text-decoration-none d-inline-flex align-items-center gap-1 mb-2">
@@ -57,22 +36,7 @@
 </div>
 
 @* Adım çubuğu *@
-<div class="card mb-3">
-    <div class="cargo-steps">
-        @for (var i = 0; i < steps.Count; i++)
-        {
-            var stepClass = StepClass(i);
-            <div class="cargo-step @stepClass">
-                <div class="cargo-step-dot"><span class="material-symbols-outlined">@(stepClass == "done" ? "check" : steps[i].Icon)</span></div>
-                <div>@steps[i].Label</div>
-                @if (stepClass == "skipped")
-                {
-                    <div class="small text-muted fw-normal">uğramadı</div>
-                }
-            </div>
-        }
-    </div>
-</div>
+@await Html.PartialAsync("_CargoSteps", new CargoStepsModel(cargo.CargoStatus, cargo.Movements.Select(m => m.ToStatus)))
 
 <div class="row g-3">
     @* Sol: bilgiler *@

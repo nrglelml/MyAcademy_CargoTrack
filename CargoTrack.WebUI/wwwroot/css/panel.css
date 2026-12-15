@@ -1209,3 +1209,115 @@ a.track-code:hover {
 .min-w-0 {
     min-width: 0;
 }
+
+
+/* Sıradaki teslimat kartı (koyu, öne çıkan) */
+.next-card {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    height: 100%;
+    padding: 1.25rem;
+    border-radius: .75rem;
+    color: #fff;
+    text-decoration: none;
+    background: linear-gradient(135deg, #001e3c 0%, #0b2e52 60%, #486081 100%);
+}
+
+    .next-card:hover {
+        color: #fff;
+        box-shadow: 0 6px 18px rgba(0, 30, 60, .25);
+    }
+
+    .next-card .stat-icon {
+        background: rgba(253, 139, 0, .2);
+        color: var(--ct-orange);
+    }
+
+    .next-card .next-label {
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .05em;
+        text-transform: uppercase;
+        color: #afc8ee;
+    }
+
+    .next-card .next-date {
+        font-size: 1.5rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+/* Kargo satırı (liste yerine tıklanabilir kart) */
+.cargo-list {
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+}
+
+.cargo-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .9rem 1.1rem;
+    background: #fff;
+    border: 1px solid rgba(196, 198, 206, .6);
+    border-radius: .75rem;
+    color: var(--ct-text);
+    text-decoration: none;
+    transition: box-shadow .15s ease, border-color .15s ease;
+}
+
+    .cargo-row:hover {
+        color: var(--ct-text);
+        border-color: var(--ct-navy-soft);
+        box-shadow: 0 4px 14px rgba(11, 28, 48, .07);
+    }
+
+.cargo-row-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .cargo-row-icon .material-symbols-outlined {
+        font-size: 22px;
+    }
+
+/* Teslimat kodu kutusu (alıcıya gösterilir) */
+.delivery-code-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    border-radius: .75rem;
+    background: #fff3e0;
+    border: 1px solid #ffcc80;
+}
+
+.delivery-code {
+    display: flex;
+    gap: .35rem;
+}
+
+    .delivery-code span {
+        width: 2.4rem;
+        height: 3rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        border: 1px solid #ffcc80;
+        border-radius: .5rem;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--ct-navy);
+    }
