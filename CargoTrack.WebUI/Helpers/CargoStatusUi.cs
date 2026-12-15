@@ -2,9 +2,10 @@
 
 namespace CargoTrack.WebUI.Helpers
 {
-    // Kargo durumlarının ekrandaki renkleri (Bootstrap badge sınıfları)
+    // Kargo durumlarının ekrandaki renkleri ve metinleri
     public static class CargoStatusUi
     {
+        // Paneller (Bootstrap badge sınıfları)
         public static string BadgeClass(CargoStatus status) => status switch
         {
             CargoStatus.Created => "bg-secondary",
@@ -18,6 +19,31 @@ namespace CargoTrack.WebUI.Helpers
             CargoStatus.ReturnedToSender => "bg-dark",
             _ => "bg-secondary"
         };
+
+        // Herkese açık sayfalar (Tailwind teması): ikon, rozet renkleri ve listedeki sol kenar rengi
+        public static (string Icon, string BadgeClass, string BorderClass) PublicStyle(CargoStatus status) => status switch
+        {
+            CargoStatus.Created or CargoStatus.AtOriginBranch
+                => ("inventory_2", "bg-surface-container-high text-primary-container", "border-l-outline-variant"),
+            CargoStatus.InTransferCenter
+                => ("swap_horiz", "bg-[#fff3e0] text-[#e65100]", "border-l-secondary-container"),
+            CargoStatus.AtDestinationBranch
+                => ("store", "bg-surface-container-high text-primary-container", "border-l-surface-tint"),
+            CargoStatus.OutForDelivery
+                => ("local_shipping", "bg-[#e3f2fd] text-[#1565c0]", "border-l-[#1565c0]"),
+            CargoStatus.Delivered
+                => ("check_circle", "bg-[#e8f5e9] text-[#2e7d32]", "border-l-[#4caf50]"),
+            CargoStatus.DeliveryFailed
+                => ("error", "bg-[#ffebee] text-[#c62828]", "border-l-[#c62828]"),
+            CargoStatus.ReturnInProgress or CargoStatus.ReturnedToSender
+                => ("undo", "bg-[#f3e5f5] text-[#6a1b9a]", "border-l-[#6a1b9a]"),
+            _ => ("help", "bg-surface-container-high text-primary-container", "border-l-outline-variant")
+        };
+
+        // Zaman çizelgesinde olumsuz adımlar (yeşil tik yerine uyarı ikonuyla gösterilir)
+        public static bool IsProblemStep(CargoStatus status)
+            => status is CargoStatus.DeliveryFailed or CargoStatus.ReturnInProgress or CargoStatus.ReturnedToSender;
+
         // Takip sayfasındaki ilerleme çubuğu (Gönderi Kabul → Teslimat) için yüzde
         public static int ProgressPercent(CargoStatus status) => status switch
         {

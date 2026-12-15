@@ -1,4 +1,6 @@
 ﻿using CargoTrack.Business.Services.Cargos;
+using CargoTrack.DTO.DTOs.CargoDtos;
+using CargoTrack.WebUI.Helpers;
 using CargoTrack.WebUI.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,25 +8,43 @@ namespace CargoTrack.WebUI.Controllers
 {
     public class DefaultController(ICargoService _cargoService, IQRCodeService _qrCodeService) : Controller
     {
-        public IActionResult Index()
+        public async Task<IActionResult> IndexAsync()
         {
-            if (TempData["error"] != null)
+            ViewBag.Error = TempData["error"];
+            ViewBag.TrackCode = TempData["trackCode"];
+
+            var recent = new List<CargoTrackingDto>();
+            foreach (var code in RecentTrackingCookie.Read(Request))
             {
-                ViewBag.error = TempData["error"];
+                var cargo = await _cargoService.GetTrackingInfoAsync(code);
+                if (cargo is not null)
+                    recent.Add(cargo);
             }
-            return View();
+
+            return View(recent);
         }
 
         public async Task<IActionResult> CargoDetails(string trackCode)
         {
-            var cargo = await _cargoService.GetTrackingInfoAsync(trackCode);
+            var normalized = trackCode?.Trim().ToUpperInvariant();
 
-            if (cargo is null)
+            // Biçim yanlışsa veritabanına hiç gidilmez; kullanıcıya doğru biçim gösterilir
+            if (!TrackingNumberGeneratorService.IsValidFormat(normalized))
             {
-                TempData["error"] = "Bu Takip Numarasına Ait Bir Kargo Bulunamadı.";
+                TempData["error"] = "Takip numarası MYC-2026-849251 biçiminde olmalıdır.";
+                TempData["trackCode"] = trackCode;
                 return RedirectToAction(nameof(Index));
             }
 
+            var cargo = await _cargoService.GetTrackingInfoAsync(normalized!);
+            if (cargo is null)
+            {
+                TempData["error"] = "Bu takip numarasına ait bir kargo bulunamadı.";
+                TempData["trackCode"] = normalized;
+                return RedirectToAction(nameof(Index));
+            }
+
+            RecentTrackingCookie.Add(HttpContext, cargo.TrackCode);
             return View(cargo);
         }
 
