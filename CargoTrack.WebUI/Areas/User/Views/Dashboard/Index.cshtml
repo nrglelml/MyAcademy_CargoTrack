@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Kargolarım";
     var filter = (CargoListFilterDto)ViewBag.Filter;
+    var summary = (UserDashboardSummaryDto)ViewBag.Summary;
 
     // Müşteri için yön sekmelerinin adları
     var tabs = new (CargoDirection Direction, string Title)[]
@@ -13,6 +14,53 @@
 }
 
 <h3 class="mb-3">Kargolarım</h3>
+@* Özet kartları: sayıya tıklayınca ilgili liste açılır *@
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <a class="card h-100 text-decoration-none text-dark" asp-action="Index" asp-route-Direction="Incoming" asp-route-Completed="false">
+            <div class="card-body">
+                <div class="text-muted small">Bana Gelen (yolda)</div>
+                <div class="fs-3 fw-semibold">@summary.ActiveIncoming</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-3 col-6">
+        <a class="card h-100 text-decoration-none text-dark" asp-action="Index" asp-route-Direction="Outgoing" asp-route-Completed="false">
+            <div class="card-body">
+                <div class="text-muted small">Gönderdiğim (yolda)</div>
+                <div class="fs-3 fw-semibold">@summary.ActiveSent</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6">
+        @if (summary.NextDelivery is { } next)
+        {
+            <a class="card h-100 text-decoration-none text-dark border-primary" asp-action="Detail" asp-route-id="@next.Id">
+                <div class="card-body">
+                    <div class="text-muted small">Sıradaki teslimat</div>
+                    <div class="fw-semibold">@next.TrackCode · @next.SenderFullName</div>
+                    <div class="small">
+                        <span class="badge @CargoStatusUi.BadgeClass(next.CargoStatus)">@next.CargoStatus.GetDisplayName()</span>
+                        Tahmini teslim: <strong>@CargoStatusUi.FriendlyDate(next.EstimatedDeliveryDate)</strong>
+                        @if (next.IsDelayed)
+                        {
+                            <span class="badge bg-danger">Gecikmede</span>
+                        }
+                    </div>
+                </div>
+            </a>
+        }
+        else
+        {
+            <a class="card h-100 text-decoration-none text-dark" asp-action="Index" asp-route-Completed="true">
+                <div class="card-body">
+                    <div class="text-muted small">Yolda size gelen kargo yok</div>
+                    <div class="small">Geçmiş teslimatlar: <strong>@summary.Completed</strong></div>
+                </div>
+            </a>
+        }
+    </div>
+</div>
 
 <ul class="nav nav-tabs mb-3">
     @foreach (var tab in tabs)

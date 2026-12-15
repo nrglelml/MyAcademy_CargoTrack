@@ -15,12 +15,13 @@
     @* Tasarım 88 numaralı görevde (sidebar) yenilenecek *@
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
         <div class="container-fluid">
-            <a class="navbar-brand" asp-area="Admin" asp-controller="Branch" asp-action="Index">CargoTrack · Yönetim</a>
+            <a class="navbar-brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">CargoTrack · Yönetim</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="adminNav">
                 <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link @Active("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Panel</a></li>
                     <li class="nav-item"><a class="nav-link" asp-area="Manager" asp-controller="Cargo" asp-action="Index">Tüm Kargolar</a></li>
                     <li class="nav-item"><a class="nav-link @Active("Branch")" asp-area="Admin" asp-controller="Branch" asp-action="Index">Şubeler</a></li>
                     <li class="nav-item"><a class="nav-link @Active("TransferCenter")" asp-area="Admin" asp-controller="TransferCenter" asp-action="Index">Transfer Merkezleri</a></li>
