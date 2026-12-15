@@ -1,0 +1,13 @@
+﻿@model CargoTrack.WebUI.Models.CargoStatusBadgeModel
+@using CargoTrack.Entity.Extensions
+@using CargoTrack.WebUI.Helpers
+
+<span class="badge status-badge @CargoStatusUi.BadgeClass(Model.Status)">
+    <span class="material-symbols-outlined">@CargoStatusUi.Icon(Model.Status)</span>@Model.Status.GetDisplayName()
+</span>
+@if (Model.IsDelayed)
+{
+    <span class="badge status-badge tone-danger">
+        <span class="material-symbols-outlined">schedule</span>Gecikmede
+    </span>
+}

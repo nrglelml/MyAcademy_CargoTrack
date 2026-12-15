@@ -1,42 +1,52 @@
-﻿@model (string Title, string Hint, CargoQueueDto Queue, string ListUrl)
+﻿@model (string Title, string Hint, string Icon, string Tone, CargoQueueDto Queue, string ListUrl)
 
-<div class="card h-100">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span class="fw-semibold">@Model.Title</span>
-        <span class="badge bg-dark rounded-pill">@Model.Queue.TotalCount</span>
+<div class="queue-card">
+    <div class="queue-head">
+        <div class="stat-icon @Model.Tone"><span class="material-symbols-outlined">@Model.Icon</span></div>
+        <div>
+            <div class="fw-bold">@Model.Title</div>
+            <div class="small text-muted">@Model.Hint</div>
+        </div>
+        <div class="queue-count">@Model.Queue.TotalCount</div>
     </div>
-    <div class="card-body p-0">
-        <div class="small text-muted px-3 pt-2">@Model.Hint</div>
-        @if (!Model.Queue.Items.Any())
-        {
-            <div class="text-muted small px-3 py-3">Bekleyen kargo yok.</div>
-        }
-        else
-        {
-            <ul class="list-group list-group-flush">
-                @foreach (var cargo in Model.Queue.Items)
-                {
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        <div>
-                            <a asp-action="Detail" asp-route-id="@cargo.Id" class="fw-semibold text-decoration-none">@cargo.TrackCode</a>
-                            <div class="small text-muted">@cargo.ReceiverFullName · @cargo.DestinationBranchName</div>
-                        </div>
-                        <div class="text-end">
-                            <span class="badge @CargoStatusUi.BadgeClass(cargo.CargoStatus)">@cargo.CargoStatus.GetDisplayName()</span>
-                            @if (cargo.IsDelayed)
-                            {
-                                <span class="badge bg-danger">Gecikmede</span>
-                            }
-                        </div>
-                    </li>
-                }
-            </ul>
-        }
-    </div>
-    @if (Model.Queue.TotalCount > Model.Queue.Items.Count)
+
+    @if (!Model.Queue.Items.Any())
     {
-        <div class="card-footer bg-white small">
-            <a href="@Model.ListUrl">Tümünü gör (@Model.Queue.TotalCount)</a>
+        <div class="queue-list d-flex align-items-center justify-content-center gap-2 py-4 small text-muted">
+            <span class="material-symbols-outlined text-success">task_alt</span> Bekleyen kargo yok
+        </div>
+    }
+    else
+    {
+        <ul class="queue-list">
+            @foreach (var cargo in Model.Queue.Items)
+            {
+                <li>
+                    <div class="min-w-0">
+                        <a asp-action="Detail" asp-route-id="@cargo.Id" class="track-code">@cargo.TrackCode</a>
+                        <div class="small text-muted text-truncate">@cargo.ReceiverFullName · @cargo.DestinationBranchName</div>
+                    </div>
+                    <div class="text-end text-nowrap">
+                        <div class="small @(cargo.IsDelayed ? "text-danger fw-bold" : "text-muted")" title="Tahmini teslim">
+                            @(cargo.IsDelayed ? "Gecikmede · " : "")@cargo.EstimatedDeliveryDate.ToString("dd.MM")
+                        </div>
+                        @if (cargo.DeliveryType == DeliveryType.Express)
+                        {
+                            <span class="badge tone-warning">Ekspres</span>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (Model.Queue.TotalCount > 0)
+    {
+        <div class="queue-foot">
+            <a href="@Model.ListUrl" class="d-inline-flex align-items-center gap-1 text-decoration-none fw-semibold">
+                @(Model.Queue.TotalCount > Model.Queue.Items.Count ? $"Tümünü gör ({Model.Queue.TotalCount})" : "Listede aç")
+                <span class="material-symbols-outlined" style="font-size:18px">arrow_forward</span>
+            </a>
         </div>
     }
 </div>

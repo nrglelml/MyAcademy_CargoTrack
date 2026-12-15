@@ -8,19 +8,18 @@ namespace CargoTrack.WebUI.Helpers
         // Paneller (Bootstrap badge sınıfları)
         public static string BadgeClass(CargoStatus status) => status switch
         {
-            CargoStatus.Created => "bg-secondary",
-            CargoStatus.AtOriginBranch => "bg-info text-dark",
-            CargoStatus.InTransferCenter => "bg-primary",
-            CargoStatus.AtDestinationBranch => "bg-info text-dark",
-            CargoStatus.OutForDelivery => "bg-warning text-dark",
-            CargoStatus.Delivered => "bg-success",
-            CargoStatus.DeliveryFailed => "bg-danger",
-            CargoStatus.ReturnInProgress => "bg-dark",
-            CargoStatus.ReturnedToSender => "bg-dark",
-            _ => "bg-secondary"
+            CargoStatus.Created => "tone-muted",
+            CargoStatus.AtOriginBranch => "tone-info",
+            CargoStatus.InTransferCenter => "tone-warning",
+            CargoStatus.AtDestinationBranch => "tone-info",
+            CargoStatus.OutForDelivery => "tone-blue",
+            CargoStatus.Delivered => "tone-success",
+            CargoStatus.DeliveryFailed => "tone-danger",
+            CargoStatus.ReturnInProgress => "tone-purple",
+            CargoStatus.ReturnedToSender => "tone-purple",
+            _ => "tone-muted"
         };
-
-        // Herkese açık sayfalar (Tailwind teması): ikon, rozet renkleri ve listedeki sol kenar rengi
+        public static string Icon(CargoStatus status) => PublicStyle(status).Icon;
         public static (string Icon, string BadgeClass, string BorderClass) PublicStyle(CargoStatus status) => status switch
         {
             CargoStatus.Created or CargoStatus.AtOriginBranch

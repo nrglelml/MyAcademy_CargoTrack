@@ -1,39 +1,47 @@
 ﻿@model ManagerCargoListViewModel
 @{
-    ViewData["Title"] = "Şube Kargoları";
+    ViewData["Title"] = "Kargolar";
     var filter = Model.Filter;
+    var hasFilter = filter.Status is not null || !string.IsNullOrEmpty(filter.Search) || filter.OnlyDelayed || filter.OnlyProblems || filter.Completed is not null;
+
+    string DirectionIcon(CargoDirection direction) => direction switch
+    {
+        CargoDirection.Outgoing => "north_east",
+        CargoDirection.Incoming => "south_west",
+        _ => "swap_vert"
+    };
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Şube Kargoları</h3>
-    <a asp-action="Create" class="btn btn-dark">+ Yeni Kargo Kabul</a>
-</div>
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel("Kargolar", "Şubeden giden ve şubeye gelen kargolar. Takip no, ad soyad veya telefonla arayabilirsiniz.", "Yeni Kargo Kabul", "/Manager/Cargo/Create", "add_box"))
 
-@* Yön sekmeleri: diğer filtreler korunur *@
-<ul class="nav nav-tabs mb-3">
+<div class="segmented">
     @foreach (var direction in Enum.GetValues<CargoDirection>())
     {
-        <li class="nav-item">
-            <a class="nav-link @(filter.Direction == direction ? "active" : "")"
-               asp-action="Index"
-               asp-route-Direction="@direction"
-               asp-route-Status="@filter.Status"
-               asp-route-Search="@filter.Search"
-               asp-route-OnlyDelayed="@filter.OnlyDelayed">@direction.GetDisplayName()
-               asp-route-OnlyProblems="@filter.OnlyProblems"
-            </a>
-        </li>
+        <a class="@(filter.Direction == direction ? "active" : "")"
+           asp-action="Index"
+           asp-route-Direction="@direction"
+           asp-route-BranchId="@filter.BranchId"
+           asp-route-Status="@filter.Status"
+           asp-route-Search="@filter.Search"
+           asp-route-OnlyDelayed="@(filter.OnlyDelayed ? "true" : null)"
+           asp-route-OnlyProblems="@(filter.OnlyProblems ? "true" : null)"
+           asp-route-Completed="@filter.Completed">
+            <span class="material-symbols-outlined">@DirectionIcon(direction)</span>@direction.GetDisplayName()
+        </a>
     }
-</ul>
+</div>
 
-<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+<form method="get" asp-action="Index" class="filter-card row g-2 align-items-end">
     <input type="hidden" name="Direction" value="@filter.Direction" />
+    @if (filter.Completed is not null)
+    {
+        <input type="hidden" name="Completed" value="@filter.Completed.ToString()!.ToLower()" />
+    }
     @if (ViewBag.Branches is List<SelectListItem> branches)
     {
-        @* Yalnızca Admin: şubeye göre filtre (Manager her zaman kendi şubesini görür) *@
-        <div class="col-md-12">
-            <label class="form-label small">Şube</label>
-            <select name="BranchId" class="form-select" style="max-width:420px">
+        <div class="col-lg-3">
+            <label class="form-label">Şube</label>
+            <select name="BranchId" class="form-select">
                 <option value="">Tüm şubeler</option>
                 @foreach (var branch in branches)
                 {
@@ -42,13 +50,12 @@
             </select>
         </div>
     }
-    <div class="col-md-4">
-        <label class="form-label small">Ara</label>
-        <input type="text" name="Search" value="@filter.Search" class="form-control"
-               placeholder="Takip no, ad soyad veya telefon" />
+    <div class="col-lg">
+        <label class="form-label">Ara</label>
+        <input type="search" name="Search" value="@filter.Search" class="form-control" placeholder="Takip no, ad soyad veya telefon" />
     </div>
-    <div class="col-md-3">
-        <label class="form-label small">Durum</label>
+    <div class="col-sm-6 col-lg-2">
+        <label class="form-label">Durum</label>
         <select name="Status" class="form-select">
             <option value="">Tümü</option>
             @foreach (var status in Enum.GetValues<CargoStatus>())
@@ -57,69 +64,91 @@
             }
         </select>
     </div>
-    <div class="col-md-2">
-        <div class="form-check mt-4">
-            <input class="form-check-input" type="checkbox" name="OnlyDelayed" value="true" id="onlyDelayed"
-                   checked="@filter.OnlyDelayed" />
-            <label class="form-check-label" for="onlyDelayed">Yalnızca gecikenler</label>
+    <div class="col-sm-6 col-lg-auto d-flex flex-column gap-1 pb-1">
+        <div class="form-check form-switch m-0">
+            <input class="form-check-input" type="checkbox" name="OnlyDelayed" value="true" id="onlyDelayed" checked="@filter.OnlyDelayed" />
+            <label class="form-check-label small" for="onlyDelayed">Yalnızca gecikenler</label>
         </div>
-        <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="OnlyProblems" value="true" id="onlyProblems"
-                   checked="@filter.OnlyProblems" />
-            <label class="form-check-label" for="onlyProblems" title="Geciken, teslim edilemeyen veya iade sürecindeki kargolar">Sorunlu kargolar</label>
+        <div class="form-check form-switch m-0">
+            <input class="form-check-input" type="checkbox" name="OnlyProblems" value="true" id="onlyProblems" checked="@filter.OnlyProblems" />
+            <label class="form-check-label small" for="onlyProblems" title="Geciken, teslim edilemeyen veya iade sürecindeki kargolar">Sorunlu kargolar</label>
         </div>
     </div>
-    <div class="col-md-3 d-flex gap-2">
-        <button class="btn btn-primary flex-fill">Filtrele</button>
-        <a asp-action="Index" asp-route-Direction="@filter.Direction" class="btn btn-outline-secondary">Temizle</a>
+    <div class="col-lg-auto d-flex gap-2">
+        <button class="btn btn-primary d-inline-flex align-items-center gap-1">
+            <span class="material-symbols-outlined">filter_alt</span> Filtrele
+        </button>
+        @if (hasFilter)
+        {
+            <a asp-action="Index" asp-route-Direction="@filter.Direction" asp-route-BranchId="@filter.BranchId" class="btn btn-light" title="Filtreleri temizle">
+                <span class="material-symbols-outlined">close</span>
+            </a>
+        }
     </div>
 </form>
 
-<div class="card">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Takip No</th>
-                    <th>Durum</th>
-                    <th>Gönderici → Alıcı</th>
-                    <th>Güzergah</th>
-                    <th>Gönderim</th>
-                    <th>Tahmini Teslim</th>
-                    <th class="text-end">Ücret</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (!Model.Page.Items.Any())
-                {
-                    <tr><td colspan="8" class="text-center text-muted py-4">Bu filtrelere uyan kargo bulunamadı.</td></tr>
-                }
-                @foreach (var cargo in Model.Page.Items)
-                {
+<div class="table-card">
+    @if (!Model.Page.Items.Any())
+    {
+    @await Html.PartialAsync("_EmptyState", hasFilter
+        ? new EmptyStateModel("search_off", "Bu filtrelere uyan kargo bulunamadı", "Filtreleri değiştirmeyi veya temizlemeyi deneyin.")
+        : new EmptyStateModel("inventory_2", "Henüz kargo yok", "İlk kargoyu kabul ederek başlayın.", "Yeni Kargo Kabul", "/Manager/Cargo/Create"))
+        }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
                     <tr>
-                        <td class="fw-semibold">@cargo.TrackCode</td>
-                        <td>
-                            <span class="badge @CargoStatusUi.BadgeClass(cargo.CargoStatus)">@cargo.CargoStatus.GetDisplayName()</span>
-                            @if (cargo.IsDelayed)
-                            {
-                                <span class="badge bg-danger">Gecikmede</span>
-                            }
-                        </td>
-                        <td class="small">@cargo.SenderFullName<br /><span class="text-muted">→ @cargo.ReceiverFullName</span></td>
-                        <td class="small">@cargo.OriginBranchName<br /><span class="text-muted">→ @cargo.DestinationBranchName</span></td>
-                        <td class="small">@cargo.ShipmentDate.ToString("dd.MM.yyyy HH:mm")</td>
-                        <td class="small @(cargo.IsDelayed ? "text-danger fw-semibold" : "")">@cargo.EstimatedDeliveryDate.ToString("dd.MM.yyyy")</td>
-                        <td class="text-end">@cargo.Price.ToString("C2")</td>
-                        <td class="text-end">
-                            <a asp-action="Detail" asp-route-id="@cargo.Id" class="btn btn-sm btn-outline-dark">Detay</a>
-                        </td>
+                        <th>Takip No</th>
+                        <th>Durum</th>
+                        <th>Gönderici → Alıcı</th>
+                        <th>Güzergah</th>
+                        <th>Gönderim</th>
+                        <th>Tahmini Teslim</th>
+                        <th class="text-end">Ücret</th>
+                        <th style="width:56px"></th>
                     </tr>
-                }
-            </tbody>
-        </table>
-    </div>
-    <div class="card-footer bg-white">
-        <partial name="_Pagination" model="PaginationModel.From(Model.Page)" />
-    </div>
+                </thead>
+                <tbody>
+                    @foreach (var cargo in Model.Page.Items)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-action="Detail" asp-route-id="@cargo.Id" class="track-code">@cargo.TrackCode</a>
+                                @if (cargo.DeliveryType == DeliveryType.Express)
+                                {
+                                    <div><span class="badge tone-warning mt-1">Ekspres</span></div>
+                                }
+                            </td>
+                            <td>@await Html.PartialAsync("_CargoStatusBadge", new CargoStatusBadgeModel(cargo.CargoStatus, cargo.IsDelayed))</td>
+                            <td class="small">
+                                <div class="fw-semibold">@cargo.SenderFullName</div>
+                                <div class="text-muted">→ @cargo.ReceiverFullName</div>
+                            </td>
+                            <td>
+                                <div class="route-line">
+                                    <span>@cargo.OriginBranchName</span>
+                                    <span class="material-symbols-outlined">arrow_forward</span>
+                                    <span>@cargo.DestinationBranchName</span>
+                                </div>
+                            </td>
+                            <td class="small text-nowrap">@cargo.ShipmentDate.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="small text-nowrap @(cargo.IsDelayed ? "text-danger fw-bold" : "")">@cargo.EstimatedDeliveryDate.ToString("dd.MM.yyyy")</td>
+                            <td class="text-end fw-semibold text-nowrap">@cargo.Price.ToString("C2")</td>
+                            <td class="text-end">
+                                <a asp-action="Detail" asp-route-id="@cargo.Id" class="btn btn-icon btn-light" title="Detay">
+                                    <span class="material-symbols-outlined">chevron_right</span>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="table-card-footer">
+            <span class="small text-muted">Toplam @Model.Page.TotalCount kargo</span>
+            <partial name="_Pagination" model="PaginationModel.From(Model.Page)" />
+        </div>
+    }
 </div>

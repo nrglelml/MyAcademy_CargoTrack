@@ -828,3 +828,384 @@ a.card:hover {
     margin: 0;
     padding-left: 1.1rem;
 }
+
+/* Ek rozet tonları: dağıtım (mavi) ve iade (mor) */
+.tone-blue {
+    background-color: #e3f2fd !important;
+    color: #1565c0 !important;
+}
+
+.tone-purple {
+    background-color: #f3e5f5 !important;
+    color: #6a1b9a !important;
+}
+
+/* Kargo durum rozeti (_CargoStatusBadge) */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+}
+
+    .status-badge .material-symbols-outlined {
+        font-size: 14px;
+    }
+
+/* Takip numarası */
+.track-code {
+    font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+    font-weight: 700;
+    color: var(--ct-navy);
+    letter-spacing: .02em;
+    text-decoration: none;
+}
+
+a.track-code:hover {
+    color: var(--ct-orange-dark);
+}
+
+/* Sekme yerine kullanılan bölmeli seçim (Tümü / Giden / Gelen) */
+.segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    margin-bottom: 1rem;
+    background: #fff;
+    border: 1px solid rgba(196, 198, 206, .6);
+    border-radius: .65rem;
+}
+
+    .segmented a {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        padding: .4rem .9rem;
+        border-radius: .5rem;
+        color: var(--ct-muted);
+        font-weight: 600;
+        font-size: .9rem;
+        text-decoration: none;
+    }
+
+        .segmented a:hover {
+            background: var(--ct-surface-low);
+            color: var(--ct-navy);
+        }
+
+        .segmented a.active {
+            background: var(--ct-navy);
+            color: #fff;
+        }
+
+    .segmented .material-symbols-outlined {
+        font-size: 18px;
+    }
+
+/* Güzergah (A → B) */
+.route-line {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .85rem;
+}
+
+    .route-line .material-symbols-outlined {
+        font-size: 16px;
+        color: #74777e;
+    }
+
+/* Kuyruk kartı (Günlük Operasyon) */
+.queue-card {
+    background: #fff;
+    border: 1px solid rgba(196, 198, 206, .6);
+    border-radius: .75rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.queue-head {
+    display: flex;
+    gap: .75rem;
+    align-items: flex-start;
+    padding: 1rem 1.25rem .75rem;
+}
+
+.queue-count {
+    margin-left: auto;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ct-navy);
+    line-height: 1;
+}
+
+.queue-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid rgba(196, 198, 206, .6);
+    flex: 1;
+}
+
+    .queue-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: .75rem;
+        padding: .7rem 1.25rem;
+        border-bottom: 1px solid #eef1f8;
+    }
+
+        .queue-list li:last-child {
+            border-bottom: none;
+        }
+
+        .queue-list li:hover {
+            background: var(--ct-surface-low);
+        }
+
+.queue-foot {
+    padding: .65rem 1.25rem;
+    border-top: 1px solid rgba(196, 198, 206, .6);
+    font-size: .875rem;
+}
+
+/* Kargo detayındaki adım çubuğu */
+.cargo-steps {
+    display: flex;
+    padding: 1.25rem 1rem;
+}
+
+.cargo-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    font-size: .8rem;
+    color: #74777e;
+}
+
+    .cargo-step::before {
+        content: "";
+        position: absolute;
+        top: 17px;
+        left: -50%;
+        width: 100%;
+        height: 3px;
+        background: #e1e5ee;
+        z-index: 0;
+    }
+
+    .cargo-step:first-child::before {
+        display: none;
+    }
+
+.cargo-step-dot {
+    position: relative;
+    z-index: 1;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    margin: 0 auto .4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eef1f8;
+    color: #9aa0ab;
+    border: 3px solid #fff;
+}
+
+    .cargo-step-dot .material-symbols-outlined {
+        font-size: 18px;
+    }
+
+.cargo-step.done {
+    color: var(--ct-text);
+}
+
+    .cargo-step.done::before {
+        background: var(--ct-navy);
+    }
+
+    .cargo-step.done .cargo-step-dot {
+        background: var(--ct-navy);
+        color: #fff;
+    }
+
+.cargo-step.current .cargo-step-dot {
+    background: var(--ct-orange);
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(253, 139, 0, .2);
+}
+
+.cargo-step.current {
+    font-weight: 700;
+    color: var(--ct-navy);
+}
+
+.cargo-step.problem .cargo-step-dot {
+    background: #c62828;
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(198, 40, 40, .15);
+}
+
+.cargo-step.skipped .cargo-step-dot {
+    background: #f4f6fa;
+    color: #c4c6ce;
+}
+
+/* Hareket geçmişi zaman çizelgesi */
+.timeline {
+    list-style: none;
+    margin: 0;
+    padding: 1rem 1.25rem;
+}
+
+    .timeline li {
+        position: relative;
+        padding: 0 0 1.1rem 2.25rem;
+    }
+
+        .timeline li:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline li::before {
+            content: "";
+            position: absolute;
+            left: 11px;
+            top: 26px;
+            bottom: 0;
+            width: 2px;
+            background: #e1e5ee;
+        }
+
+        .timeline li:last-child::before {
+            display: none;
+        }
+
+.timeline-dot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .timeline-dot .material-symbols-outlined {
+        font-size: 14px;
+    }
+
+/* Bilgi ızgarası (etiket + değer) */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 1rem 1.25rem;
+}
+
+.info-label {
+    font-size: .75rem;
+    font-weight: 600;
+    color: #74777e;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin-bottom: .15rem;
+}
+
+.info-value {
+    font-weight: 600;
+}
+
+/* İşlem kartı başlığı (Hareket girişi / Teslim et / Teslim edilemedi) */
+.action-card .card-header {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-weight: 700;
+}
+
+    .action-card .card-header .material-symbols-outlined {
+        font-size: 20px;
+    }
+
+/* Deneme sayacı (1/3) */
+.attempt-dots {
+    display: inline-flex;
+    gap: 4px;
+    vertical-align: middle;
+}
+
+    .attempt-dots span {
+        width: 18px;
+        height: 6px;
+        border-radius: 3px;
+        background: #e1e5ee;
+    }
+
+        .attempt-dots span.used {
+            background: #c62828;
+        }
+
+/* Seçilebilir kutucuk (ek hizmetler) */
+.option-tile {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .65rem .85rem;
+    border: 1px solid rgba(196, 198, 206, .8);
+    border-radius: .65rem;
+    cursor: pointer;
+    font-weight: 500;
+    margin: 0;
+    background: #fff;
+}
+
+    .option-tile:hover {
+        border-color: var(--ct-navy-soft);
+    }
+
+    .option-tile:has(input:checked) {
+        border-color: var(--ct-orange);
+        background: #fff8ef;
+    }
+
+    .option-tile .form-check-input {
+        margin: 0;
+    }
+
+/* Ücret özeti (yeni kargo kabul) */
+.sticky-side {
+    position: sticky;
+    top: 84px;
+}
+
+.quote-row {
+    display: flex;
+    justify-content: space-between;
+    padding: .35rem 0;
+    font-size: .9rem;
+    border-bottom: 1px dashed #e1e5ee;
+}
+
+    .quote-row span:first-child {
+        color: #74777e;
+    }
+
+.quote-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-top: .75rem;
+}
+
+    .quote-total strong {
+        font-size: 1.75rem;
+        color: var(--ct-navy);
+    }
+
+.min-w-0 {
+    min-width: 0;
+}

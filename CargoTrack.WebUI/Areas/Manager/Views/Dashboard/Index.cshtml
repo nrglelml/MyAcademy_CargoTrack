@@ -1,154 +1,89 @@
 ﻿@model ManagerDashboardDto
 @{
     ViewData["Title"] = "Panel";
-    var statusItems = Model.StatusDistribution.Where(s => s.Count > 0).ToList();
+
+    string ListUrl(string query) => $"/Manager/Cargo/Index?{query}" + (Model.BranchId is { } id ? $"&BranchId={id}" : "");
+    var branchQuery = Model.BranchId is { } selected ? $"?branchId={selected}" : "";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h3 class="mb-0">Şube Paneli</h3>
-        @if (!Model.RequiresBranchSelection)
-        {
-            <div class="text-muted small">@Model.BranchName · @DateTime.Today.ToString("d MMMM yyyy dddd")</div>
-        }
-    </div>
-    <a asp-controller="Cargo" asp-action="Create" class="btn btn-primary">Yeni Kargo Kabul</a>
-</div>
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel(
+Model.RequiresBranchSelection ? "Şube Paneli" : Model.BranchName,
+    Model.RequiresBranchSelection ? "Panelini görmek istediğiniz şubeyi seçin." : $"{DateTime.Today:d MMMM yyyy dddd} · şubenin bugünkü durumu",
+    "Yeni Kargo Kabul", "/Manager/Cargo/Create", "add_box"))
 
 @if (ViewBag.Branches is List<SelectListItem> branches)
 {
-    @* Yalnızca Admin: hangi şubenin paneli *@
-    <form method="get" class="d-flex gap-2 mb-3" style="max-width:520px">
-        <select name="branchId" class="form-select">
-            <option value="">-- Şube seçin --</option>
-            @foreach (var branch in branches)
-            {
-                <option value="@branch.Value" selected="@branch.Selected">@branch.Text</option>
-            }
-        </select>
-        <button class="btn btn-primary">Göster</button>
-    </form>
+    @await Html.PartialAsync("_AdminBranchPicker", branches)
 }
 
 @if (Model.RequiresBranchSelection)
 {
-    <div class="alert alert-info">Panelini görmek istediğiniz şubeyi seçin.</div>
+    <div class="table-card">
+        @await Html.PartialAsync("_EmptyState", new EmptyStateModel("storefront", "Şube seçilmedi", "Yukarıdan bir şube seçtiğinizde o şubenin günlük sayaçları ve son hareketleri görünür."))
+    </div>
 }
 else
 {
-    @* Bugünün sayaçları; kartlar ilgili listeye gider (tasarım 96 numaralı görevde yenilenecek) *@
     <div class="row g-3 mb-4">
-        <div class="col-6 col-lg-4 col-xl-2">
-            <a class="card h-100 text-decoration-none text-dark" asp-controller="Cargo" asp-action="Index" asp-route-Direction="Outgoing" asp-route-BranchId="@Model.BranchId">
-                <div class="card-body">
-                    <div class="text-muted small">Bugün Kabul</div>
-                    <div class="fs-3 fw-semibold">@Model.AcceptedToday</div>
-                </div>
-            </a>
+        <div class="col-6 col-lg-4 col-xxl-2">
+            @await Html.PartialAsync("_StatCard", new StatCardModel("Bugün Kabul", Model.AcceptedToday.ToString(), "move_to_inbox", "Şubeden gönderilen", "default", ListUrl("Direction=Outgoing")))
         </div>
-        <div class="col-6 col-lg-4 col-xl-2">
-            <a class="card h-100 text-decoration-none text-dark" asp-controller="Cargo" asp-action="Index" asp-route-Direction="Incoming" asp-route-Status="AtDestinationBranch" asp-route-BranchId="@Model.BranchId">
-                <div class="card-body">
-                    <div class="text-muted small">Bugün Gelen</div>
-                    <div class="fs-3 fw-semibold">@Model.ArrivedToday</div>
-                </div>
-            </a>
+        <div class="col-6 col-lg-4 col-xxl-2">
+            @await Html.PartialAsync("_StatCard", new StatCardModel("Bugün Gelen", Model.ArrivedToday.ToString(), "store", "Şubeye ulaşan", "info", ListUrl("Direction=Incoming&Status=AtDestinationBranch")))
         </div>
-        <div class="col-6 col-lg-4 col-xl-2">
-            <a class="card h-100 text-decoration-none text-dark" asp-controller="Cargo" asp-action="Index" asp-route-Direction="Incoming" asp-route-Status="OutForDelivery" asp-route-BranchId="@Model.BranchId">
-                <div class="card-body">
-                    <div class="text-muted small">Dağıtımda</div>
-                    <div class="fs-3 fw-semibold">@Model.OutForDelivery</div>
-                </div>
-            </a>
+        <div class="col-6 col-lg-4 col-xxl-2">
+            @await Html.PartialAsync("_StatCard", new StatCardModel("Dağıtımda", Model.OutForDelivery.ToString(), "local_shipping", "Şu an kuryede", "warning", ListUrl("Direction=Incoming&Status=OutForDelivery")))
         </div>
-        <div class="col-6 col-lg-4 col-xl-2">
-            <a class="card h-100 text-decoration-none text-dark" asp-controller="Cargo" asp-action="Index" asp-route-Direction="Incoming" asp-route-Status="Delivered" asp-route-BranchId="@Model.BranchId">
-                <div class="card-body">
-                    <div class="text-muted small">Bugün Teslim</div>
-                    <div class="fs-3 fw-semibold text-success">@Model.DeliveredToday</div>
-                </div>
-            </a>
+        <div class="col-6 col-lg-4 col-xxl-2">
+            @await Html.PartialAsync("_StatCard", new StatCardModel("Bugün Teslim", Model.DeliveredToday.ToString(), "check_circle", "Alıcıya teslim edilen", "success", ListUrl("Direction=Incoming&Status=Delivered")))
         </div>
-        <div class="col-6 col-lg-4 col-xl-2">
-            <a class="card h-100 text-decoration-none text-dark" asp-controller="Cargo" asp-action="Index" asp-route-OnlyDelayed="true" asp-route-BranchId="@Model.BranchId">
-                <div class="card-body">
-                    <div class="text-muted small">Geciken</div>
-                    <div class="fs-3 fw-semibold text-danger">@Model.DelayedCargos</div>
-                </div>
-            </a>
+        <div class="col-6 col-lg-4 col-xxl-2">
+            @await Html.PartialAsync("_StatCard", new StatCardModel("Geciken", Model.DelayedCargos.ToString(), "schedule", "Tahmini tarihi geçen", "danger", ListUrl("OnlyDelayed=true")))
         </div>
-        <div class="col-6 col-lg-4 col-xl-2">
-            <a class="card h-100 text-decoration-none text-dark" asp-controller="Cargo" asp-action="Index" asp-route-OnlyProblems="true" asp-route-BranchId="@Model.BranchId">
-                <div class="card-body">
-                    <div class="text-muted small">Sorunlu</div>
-                    <div class="fs-3 fw-semibold text-danger">@Model.ProblemCargos</div>
-                </div>
-            </a>
+        <div class="col-6 col-lg-4 col-xxl-2">
+            @await Html.PartialAsync("_StatCard", new StatCardModel("Sorunlu", Model.ProblemCargos.ToString(), "report", "Gecikme, teslim edilemedi, iade", "danger", ListUrl("OnlyProblems=true")))
         </div>
     </div>
 
     <div class="row g-3">
         <div class="col-lg-4">
-            <div class="card h-100">
-                <div class="card-header fw-semibold">Durum Dağılımı <span class="text-muted small fw-normal">(aktif: @Model.ActiveCargos)</span></div>
-                <div class="card-body">
-                    @if (statusItems.Any())
-                    {
-                        <canvas id="statusChart"></canvas>
-                    }
-                    else
-                    {
-                        <div class="text-muted small">Şubede henüz kargo yok.</div>
-                    }
-                </div>
-                <div class="card-footer bg-white small">
-                    <a asp-controller="Cargo" asp-action="Operations" asp-route-branchId="@Model.BranchId">Günlük operasyona git →</a>
-                </div>
-            </div>
+            @await Component.InvokeAsync("StatusChart", new { items = Model.StatusDistribution, subtitle = $"Aktif: {Model.ActiveCargos}" })
         </div>
         <div class="col-lg-8">
-            <div class="card h-100">
-                <div class="card-header fw-semibold">Son Hareketler</div>
+            <div class="table-card h-100">
+                <div class="d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
+                    <span class="fw-semibold">Son Hareketler</span>
+                    <a href="/Manager/Cargo/Operations@(branchQuery)" class="btn btn-sm btn-light d-inline-flex align-items-center gap-1">
+                        <span class="material-symbols-outlined" style="font-size:18px">checklist</span> Günlük Operasyon
+                    </a>
+                </div>
                 @if (!Model.RecentMovements.Any())
                 {
-                    <div class="card-body text-muted small">Şubede henüz hareket yok.</div>
+                    @await Html.PartialAsync("_EmptyState", new EmptyStateModel("history", "Şubede henüz hareket yok"))
                 }
                 else
                 {
-                    <table class="table table-sm table-hover mb-0">
-                        <thead><tr><th>Takip No</th><th>Durum</th><th>Tarih</th><th>İşlemi Yapan</th></tr></thead>
-                        <tbody>
-                            @foreach (var movement in Model.RecentMovements)
-                            {
-                                <tr>
-                                    <td><a asp-controller="Cargo" asp-action="Detail" asp-route-id="@movement.CargoId" class="text-decoration-none">@movement.TrackCode</a></td>
-                                    <td><span class="badge @CargoStatusUi.BadgeClass(movement.ToStatus)">@movement.ToStatus.GetDisplayName()</span></td>
-                                    <td class="small">@movement.MovementDate.ToString("dd.MM HH:mm")</td>
-                                    <td class="small">@movement.PerformedByName</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr><th>Takip No</th><th>Durum</th><th>Konum</th><th>Tarih</th><th>İşlemi Yapan</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var movement in Model.RecentMovements)
+                                {
+                                    <tr>
+                                        <td><a asp-controller="Cargo" asp-action="Detail" asp-route-id="@movement.CargoId" class="track-code">@movement.TrackCode</a></td>
+                                        <td>@await Html.PartialAsync("_CargoStatusBadge", new CargoStatusBadgeModel(movement.ToStatus))</td>
+                                        <td class="small">@movement.LocationName</td>
+                                        <td class="small text-nowrap">@movement.MovementDate.ToString("dd.MM HH:mm")</td>
+                                        <td class="small">@movement.PerformedByName</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
                 }
             </div>
         </div>
     </div>
-}
-
-@section Scripts {
-    @if (statusItems.Any())
-    {
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-        <script>
-            new Chart(document.getElementById('statusChart'), {
-                type: 'doughnut',
-                data: {
-                    labels: @Json.Serialize(statusItems.Select(s => s.Status.GetDisplayName())),
-                    datasets: [{ data: @Json.Serialize(statusItems.Select(s => s.Count)) }]
-                },
-                options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } }
-            });
-        </script>
-    }
 }

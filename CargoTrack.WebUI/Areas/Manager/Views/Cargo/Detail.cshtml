@@ -2,151 +2,222 @@
 @{
     var cargo = Model.Cargo;
     ViewData["Title"] = cargo.TrackCode;
+
+    var isReturn = cargo.CargoStatus is CargoStatus.ReturnInProgress or CargoStatus.ReturnedToSender;
+    var steps = new List<(string Label, string Icon, CargoStatus[] Matches)>
+    {
+        ("Kabul", "inventory_2", new[] { CargoStatus.Created, CargoStatus.AtOriginBranch }),
+        ("Transfer Merkezi", "swap_horiz", new[] { CargoStatus.InTransferCenter }),
+        ("Varış Şubesi", "store", new[] { CargoStatus.AtDestinationBranch }),
+        ("Dağıtım", "local_shipping", new[] { CargoStatus.OutForDelivery, CargoStatus.DeliveryFailed }),
+        isReturn ? ("İade", "undo", new[] { CargoStatus.ReturnInProgress, CargoStatus.ReturnedToSender })
+                 : ("Teslim", "check_circle", new[] { CargoStatus.Delivered })
+    };
+    var reached = cargo.Movements.Select(m => m.ToStatus).Append(cargo.CargoStatus).ToHashSet();
+    var currentIndex = steps.FindIndex(s => s.Matches.Contains(cargo.CargoStatus));
+    var finished = cargo.CargoStatus is CargoStatus.Delivered or CargoStatus.ReturnedToSender;
+
+    string StepClass(int index)
+    {
+        if (index < currentIndex || (index == currentIndex && finished))
+            return steps[index].Matches.Any(reached.Contains) ? "done" : "skipped"; // ör. transfer merkezine uğramayan kargo
+        if (index == currentIndex)
+            return cargo.CargoStatus is CargoStatus.DeliveryFailed or CargoStatus.ReturnInProgress ? "problem" : "current";
+        return "";
+    }
 }
 
-<div class="d-flex justify-content-between align-items-start mb-3">
+<a asp-action="Index" class="small text-decoration-none d-inline-flex align-items-center gap-1 mb-2">
+    <span class="material-symbols-outlined" style="font-size:18px">arrow_back</span> Kargolar
+</a>
+
+<div class="page-header">
     <div>
-        <a asp-action="Index" class="small text-decoration-none">← Şube kargoları</a>
-        <h3 class="mb-1 mt-1">@cargo.TrackCode</h3>
-        <span class="badge fs-6 @CargoStatusUi.BadgeClass(cargo.CargoStatus)">@cargo.CargoStatus.GetDisplayName()</span>
-        @if (cargo.IsDelayed)
-        {
-            <span class="badge fs-6 bg-danger">Gecikmede</span>
-        }
-        @if (cargo.FailedDeliveryAttempts > 0)
-        {
-            <span class="badge fs-6 bg-light text-danger border">@cargo.FailedDeliveryAttempts başarısız deneme</span>
-        }
+        <h1 class="page-title track-code">@cargo.TrackCode</h1>
+        <div class="d-flex flex-wrap gap-1 mt-2">
+            @await Html.PartialAsync("_CargoStatusBadge", new CargoStatusBadgeModel(cargo.CargoStatus, cargo.IsDelayed))
+            @if (cargo.DeliveryType == DeliveryType.Express)
+            {
+                <span class="badge tone-warning">Ekspres</span>
+            }
+            @if (cargo.FailedDeliveryAttempts > 0)
+            {
+                <span class="badge tone-danger">@cargo.FailedDeliveryAttempts başarısız deneme</span>
+            }
+        </div>
     </div>
-    <div class="text-end">
-        <div class="text-muted small">Şu anki konum</div>
-        <div class="fw-semibold mb-2">@cargo.CurrentLocationName</div>
-        @* Pakete yapıştırılan etiket: QR okutulunca herkese açık takip sayfası açılır *@
-        <a asp-action="Label" asp-route-id="@cargo.Id" target="_blank" class="btn btn-sm btn-outline-dark">Etiket Yazdır</a>
+    <div class="d-flex gap-2">
+        <a href="/Default/CargoDetails?trackCode=@cargo.TrackCode" target="_blank" class="btn btn-light d-inline-flex align-items-center gap-1" title="Müşterinin gördüğü takip sayfası">
+            <span class="material-symbols-outlined">open_in_new</span> Takip Sayfası
+        </a>
+        <a asp-action="Label" asp-route-id="@cargo.Id" target="_blank" class="btn btn-dark d-inline-flex align-items-center gap-1">
+            <span class="material-symbols-outlined">print</span> Etiket Yazdır
+        </a>
+    </div>
+</div>
+
+@* Adım çubuğu *@
+<div class="card mb-3">
+    <div class="cargo-steps">
+        @for (var i = 0; i < steps.Count; i++)
+        {
+            var stepClass = StepClass(i);
+            <div class="cargo-step @stepClass">
+                <div class="cargo-step-dot"><span class="material-symbols-outlined">@(stepClass == "done" ? "check" : steps[i].Icon)</span></div>
+                <div>@steps[i].Label</div>
+                @if (stepClass == "skipped")
+                {
+                    <div class="small text-muted fw-normal">uğramadı</div>
+                }
+            </div>
+        }
     </div>
 </div>
 
 <div class="row g-3">
     @* Sol: bilgiler *@
     <div class="col-lg-8">
-        <div class="row g-3">
-            <div class="col-md-6">
-                <div class="card h-100">
-                    <div class="card-header fw-semibold">Gönderici</div>
-                    <div class="card-body">
-                        <div>@cargo.SenderFullName</div>
-                        <div class="text-muted small">@cargo.SenderPhoneNumber</div>
-                        <hr />
-                        <div class="small text-muted">Gönderici Şubesi</div>
-                        <div>@cargo.OriginBranchName <span class="text-muted">(@cargo.OriginCityName)</span></div>
-                    </div>
+        @if (cargo.DeliveredDate is not null)
+        {
+            <div class="alert tone-success d-flex gap-2 align-items-start">
+                <span class="material-symbols-outlined">verified</span>
+                <div>
+                    <strong>@cargo.DeliveredDate.Value.ToString("dd.MM.yyyy HH:mm")</strong> tarihinde
+                    <strong>@cargo.ReceivedByName</strong> tarafından teslim alındı.
+                    <span class="d-block small">Teslim eden: @cargo.DeliveredByName</span>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="card h-100">
-                    <div class="card-header fw-semibold">Alıcı</div>
-                    <div class="card-body">
-                        <div>@cargo.ReceiverFullName</div>
-                        <div class="text-muted small">@cargo.ReceiverPhoneNumber</div>
-                        <div class="small mt-1">@cargo.ReceiverAddress</div>
-                        <hr />
-                        <div class="small text-muted">Varış Şubesi</div>
-                        <div>@cargo.DestinationBranchName <span class="text-muted">(@cargo.DestinationCityName)</span></div>
-                    </div>
-                </div>
-            </div>
+        }
 
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header fw-semibold">Gönderi ve Ücret</div>
-                    <div class="card-body">
-                        <div class="row small g-2">
-                            <div class="col-6 col-md-3"><span class="text-muted d-block">Gönderi tipi</span>@cargo.CargoType.GetDisplayName()</div>
-                            <div class="col-6 col-md-3"><span class="text-muted d-block">Teslimat tipi</span>@cargo.DeliveryType.GetDisplayName()</div>
-                            <div class="col-6 col-md-3"><span class="text-muted d-block">Ölçüler (E×B×Y)</span>@cargo.Width.ToString("0.##") × @cargo.Length.ToString("0.##") × @cargo.Height.ToString("0.##") cm</div>
-                            <div class="col-6 col-md-3"><span class="text-muted d-block">Ağırlık / Desi</span>@cargo.Weight.ToString("0.##") kg / @cargo.Desi.ToString("0.##")</div>
-                            <div class="col-6 col-md-3"><span class="text-muted d-block">Ek hizmetler</span>@(cargo.AdditionalServices == AdditionalService.None ? "-" : cargo.AdditionalServices.GetDisplayName())</div>
-                            <div class="col-6 col-md-3"><span class="text-muted d-block">Gönderim</span>@cargo.ShipmentDate.ToString("dd.MM.yyyy HH:mm")</div>
-                            <div class="col-6 col-md-3">
-                                <span class="text-muted d-block">Tahmini teslim</span>
-                                <span class="@(cargo.IsDelayed ? "text-danger fw-semibold" : "")">@cargo.EstimatedDeliveryDate.ToString("dd.MM.yyyy")</span>
-                            </div>
-                            <div class="col-6 col-md-3"><span class="text-muted d-block">Ücret</span><span class="fw-bold">@cargo.Price.ToString("C2")</span></div>
-                        </div>
-                        @if (!string.IsNullOrWhiteSpace(cargo.Note))
-                        {
-                            <div class="small mt-2"><span class="text-muted">Not:</span> @cargo.Note</div>
-                        }
-                        @if (cargo.DeliveredDate is not null)
-                        {
-                            <div class="alert alert-success small mt-3 mb-0">
-                                @cargo.DeliveredDate.Value.ToString("dd.MM.yyyy HH:mm") tarihinde
-                                <strong>@cargo.ReceivedByName</strong> tarafından teslim alındı
-                                (Teslim eden: @cargo.DeliveredByName).
-                            </div>
-                        }
+        @* Taraflar *@
+        <div class="card mb-3">
+            <div class="row g-0">
+                <div class="col-md-6 p-3 border-end">
+                    <div class="info-label d-flex align-items-center gap-1"><span class="material-symbols-outlined" style="font-size:16px">person</span> Gönderici</div>
+                    <div class="fw-bold">@cargo.SenderFullName</div>
+                    <div class="small text-muted">@cargo.SenderPhoneNumber</div>
+                    <div class="small mt-2 d-flex align-items-center gap-1">
+                        <span class="material-symbols-outlined" style="font-size:16px">storefront</span>
+                        @cargo.OriginBranchName <span class="text-muted">· @cargo.OriginCityName</span>
+                    </div>
+                </div>
+                <div class="col-md-6 p-3">
+                    <div class="info-label d-flex align-items-center gap-1"><span class="material-symbols-outlined" style="font-size:16px">person_pin_circle</span> Alıcı</div>
+                    <div class="fw-bold">@cargo.ReceiverFullName</div>
+                    <div class="small text-muted">@cargo.ReceiverPhoneNumber</div>
+                    <div class="small mt-1">@cargo.ReceiverAddress</div>
+                    <div class="small mt-2 d-flex align-items-center gap-1">
+                        <span class="material-symbols-outlined" style="font-size:16px">storefront</span>
+                        @cargo.DestinationBranchName <span class="text-muted">· @cargo.DestinationCityName</span>
                     </div>
                 </div>
             </div>
-
-            @* Hareket geçmişi *@
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-header fw-semibold">Hareket Geçmişi</div>
-                    <ul class="list-group list-group-flush">
-                        @foreach (var movement in cargo.Movements)
-                        {
-                            <li class="list-group-item">
-                                <div class="d-flex justify-content-between">
-                                    <span>
-                                        <span class="badge @CargoStatusUi.BadgeClass(movement.ToStatus)">@movement.ToStatus.GetDisplayName()</span>
-                                        <span class="ms-1">@movement.LocationName</span>
-                                    </span>
-                                    <small class="text-muted">@movement.MovementDate.ToString("dd.MM.yyyy HH:mm")</small>
-                                </div>
-                                <div class="small text-muted mt-1">@movement.Description · @movement.PerformedByName</div>
-                            </li>
-                        }
-                    </ul>
-                </div>
-            </div>
-
-            @if (cargo.DeliveryExceptions.Any())
-            {
-                <div class="col-12">
-                    <div class="card border-danger">
-                        <div class="card-header fw-semibold text-danger">Başarısız Teslimat Denemeleri</div>
-                        <table class="table table-sm mb-0">
-                            <thead><tr><th>#</th><th>Tarih</th><th>Gerekçe</th><th>Açıklama</th><th>Personel</th></tr></thead>
-                            <tbody>
-                                @foreach (var exception in cargo.DeliveryExceptions)
-                                {
-                                    <tr>
-                                        <td>@exception.AttemptNumber</td>
-                                        <td>@exception.OccurredAt.ToString("dd.MM.yyyy HH:mm")</td>
-                                        <td>@exception.Reason.GetDisplayName()</td>
-                                        <td>@exception.Description</td>
-                                        <td>@exception.EmployeeName</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            }
         </div>
+
+        @* Gönderi ve ücret *@
+        <div class="card mb-3">
+            <div class="card-header fw-semibold">Gönderi ve Ücret</div>
+            <div class="card-body">
+                <div class="info-grid">
+                    <div><div class="info-label">Gönderi tipi</div><div class="info-value">@cargo.CargoType.GetDisplayName()</div></div>
+                    <div><div class="info-label">Teslimat tipi</div><div class="info-value">@cargo.DeliveryType.GetDisplayName()</div></div>
+                    <div><div class="info-label">Ölçüler (E×B×Y)</div><div class="info-value">@cargo.Width.ToString("0.##") × @cargo.Length.ToString("0.##") × @cargo.Height.ToString("0.##") cm</div></div>
+                    <div><div class="info-label">Ağırlık / Desi</div><div class="info-value">@cargo.Weight.ToString("0.##") kg / @cargo.Desi.ToString("0.##")</div></div>
+                    <div><div class="info-label">Ek hizmetler</div><div class="info-value">@(cargo.AdditionalServices == AdditionalService.None ? "-" : cargo.AdditionalServices.GetDisplayName())</div></div>
+                    <div><div class="info-label">Gönderim</div><div class="info-value">@cargo.ShipmentDate.ToString("dd.MM.yyyy HH:mm")</div></div>
+                    <div>
+                        <div class="info-label">Tahmini teslim</div>
+                        <div class="info-value @(cargo.IsDelayed ? "text-danger" : "")">@cargo.EstimatedDeliveryDate.ToString("dd.MM.yyyy")</div>
+                    </div>
+                    <div><div class="info-label">Ücret</div><div class="info-value fs-5" style="color:var(--ct-navy)">@cargo.Price.ToString("C2")</div></div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(cargo.Note))
+                {
+                    <div class="alert tone-info small mt-3 mb-0 py-2 d-flex gap-2">
+                        <span class="material-symbols-outlined" style="font-size:18px">sticky_note_2</span> @cargo.Note
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* Hareket geçmişi (en yeni üstte) *@
+        <div class="card mb-3">
+            <div class="card-header fw-semibold d-flex justify-content-between">
+                <span>Hareket Geçmişi</span>
+                <span class="small text-muted fw-normal">@cargo.Movements.Count hareket</span>
+            </div>
+            <ul class="timeline">
+                @for (var i = 0; i < cargo.Movements.Count; i++)
+                {
+                    var movement = cargo.Movements[i];
+                    <li>
+                        <span class="timeline-dot @CargoStatusUi.BadgeClass(movement.ToStatus)">
+                            <span class="material-symbols-outlined">@CargoStatusUi.Icon(movement.ToStatus)</span>
+                        </span>
+                        <div class="d-flex justify-content-between flex-wrap gap-2">
+                            <span class="@(i == 0 ? "fw-bold" : "fw-semibold")">@movement.ToStatus.GetDisplayName() <span class="text-muted fw-normal">· @movement.LocationName</span></span>
+                            <small class="text-muted text-nowrap">@movement.MovementDate.ToString("dd.MM.yyyy HH:mm")</small>
+                        </div>
+                        <div class="small text-muted">
+                            @if (!string.IsNullOrWhiteSpace(movement.Description))
+                            {
+                                <span>@movement.Description · </span>
+                            }
+                            @movement.PerformedByName
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        @if (cargo.DeliveryExceptions.Any())
+        {
+            <div class="table-card">
+                <div class="px-3 py-3 border-bottom fw-semibold text-danger d-flex align-items-center gap-1">
+                    <span class="material-symbols-outlined">report</span> Başarısız Teslimat Denemeleri
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th>#</th><th>Tarih</th><th>Gerekçe</th><th>Açıklama</th><th>Personel</th></tr></thead>
+                        <tbody>
+                            @foreach (var exception in cargo.DeliveryExceptions)
+                            {
+                                <tr>
+                                    <td><span class="avatar-sm tone-danger">@exception.AttemptNumber</span></td>
+                                    <td class="small text-nowrap">@exception.OccurredAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td><span class="badge tone-danger">@exception.Reason.GetDisplayName()</span></td>
+                                    <td class="small">@exception.Description</td>
+                                    <td class="small">@exception.EmployeeName</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
     </div>
 
-    @* Sağ: işlemler *@
+    @* Sağ: konum ve işlemler *@
     <div class="col-lg-4">
+        <div class="stat-card mb-3">
+            <div class="stat-icon"><span class="material-symbols-outlined">location_on</span></div>
+            <div>
+                <div class="stat-label">Şu anki konum</div>
+                <div class="fw-bold fs-6">@cargo.CurrentLocationName</div>
+                <div class="stat-hint @(cargo.IsDelayed ? "text-danger fw-semibold" : "")">
+                    Tahmini teslim: @cargo.EstimatedDeliveryDate.ToString("d MMMM dddd")
+                </div>
+            </div>
+        </div>
+
         @if (Model.AllowedStatuses.Any())
         {
-            <div class="card mb-3">
-                <div class="card-header fw-semibold">Hareket Girişi</div>
+            <div class="card action-card mb-3">
+                <div class="card-header"><span class="material-symbols-outlined">conversion_path</span> Hareket Girişi</div>
                 <div class="card-body">
                     <form method="post" asp-action="ChangeStatus">
                         <input type="hidden" name="CargoId" value="@cargo.Id" />
-                        <label class="form-label small">Yeni durum</label>
+                        <label class="form-label" for="newStatus">Yeni durum</label>
                         <select name="NewStatus" id="newStatus" class="form-select mb-2">
                             @foreach (var status in Model.AllowedStatuses)
                             {
@@ -155,9 +226,9 @@
                         </select>
 
                         <div id="transferCenterGroup" class="mb-2" style="display:none">
-                            <label class="form-label small">Transfer merkezi</label>
-                            <select name="TransferCenterId" class="form-select">
-                                <option value="">-- Merkez seçin --</option>
+                            <label class="form-label" for="transferCenter">Transfer merkezi</label>
+                            <select name="TransferCenterId" id="transferCenter" class="form-select">
+                                <option value="">Merkez seçin</option>
                                 @foreach (var center in Model.TransferCenters)
                                 {
                                     <option value="@center.Id">@center.Name (@center.CityName)</option>
@@ -165,8 +236,8 @@
                             </select>
                         </div>
 
-                        <label class="form-label small">Açıklama (isteğe bağlı)</label>
-                        <input name="Description" class="form-control mb-3" />
+                        <label class="form-label" for="movementDescription">Açıklama <span class="text-muted fw-normal">(isteğe bağlı)</span></label>
+                        <input name="Description" id="movementDescription" class="form-control mb-3" />
                         <button class="btn btn-primary w-100">Durumu Güncelle</button>
                     </form>
                 </div>
@@ -175,31 +246,38 @@
 
         @if (Model.CanDeliver)
         {
-            <div class="card mb-3 border-success">
-                <div class="card-header fw-semibold text-success">Teslim Et</div>
+            <div class="card action-card mb-3">
+                <div class="card-header text-success"><span class="material-symbols-outlined">task_alt</span> Teslim Et</div>
                 <div class="card-body">
                     <form method="post" asp-action="Deliver">
                         <input type="hidden" name="CargoId" value="@cargo.Id" />
-                        <label class="form-label small">Teslimat kodu</label>
-                        <input name="DeliveryCode" class="form-control mb-2" maxlength="6" inputmode="numeric" placeholder="6 haneli kod" />
-                        <label class="form-label small">Teslim alan kişi</label>
-                        <input name="ReceivedByName" class="form-control mb-3" value="@cargo.ReceiverFullName" />
+                        <label class="form-label" for="deliveryCode">Teslimat kodu</label>
+                        <input name="DeliveryCode" id="deliveryCode" class="form-control form-control-lg text-center track-code mb-1" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="••••••" style="letter-spacing:.4em" />
+                        <div class="form-hint mb-2">Alıcıya SMS ile gönderilen 6 haneli kod.</div>
+                        <label class="form-label" for="receivedBy">Teslim alan kişi</label>
+                        <input name="ReceivedByName" id="receivedBy" class="form-control mb-3" value="@cargo.ReceiverFullName" />
                         <button class="btn btn-success w-100">Teslim Edildi</button>
                     </form>
                 </div>
             </div>
 
-            <div class="card mb-3 border-danger">
-                <div class="card-header fw-semibold text-danger">Teslim Edilemedi</div>
+            <div class="card action-card mb-3">
+                <div class="card-header text-danger"><span class="material-symbols-outlined">block</span> Teslim Edilemedi</div>
                 <div class="card-body">
                     <form method="post" asp-action="ReportFailure">
                         <input type="hidden" name="CargoId" value="@cargo.Id" />
-                        <label class="form-label small">Gerekçe</label>
-                        <select name="Reason" asp-items="Html.GetEnumSelectList<DeliveryExceptionReason>()" class="form-select mb-2"></select>
-                        <label class="form-label small">Açıklama</label>
-                        <input name="Description" class="form-control mb-2" />
-                        <div class="form-text mb-2">
-                            Deneme @(cargo.FailedDeliveryAttempts + 1) / 3. Üçüncü denemede kargo otomatik iade sürecine alınır.
+                        <label class="form-label" for="failureReason">Gerekçe</label>
+                        <select name="Reason" id="failureReason" asp-items="Html.GetEnumSelectList<DeliveryExceptionReason>()" class="form-select mb-2"></select>
+                        <label class="form-label" for="failureDescription">Açıklama</label>
+                        <input name="Description" id="failureDescription" class="form-control mb-2" />
+                        <div class="form-hint mb-3 d-flex align-items-center gap-2">
+                            <span class="attempt-dots">
+                                @for (var attempt = 1; attempt <= 3; attempt++)
+                                {
+                                    <span class="@(attempt <= cargo.FailedDeliveryAttempts + 1 ? "used" : "")"></span>
+                                }
+                            </span>
+                            Deneme @(cargo.FailedDeliveryAttempts + 1) / 3 · üçüncüde otomatik iade
                         </div>
                         <button class="btn btn-outline-danger w-100">Başarısız Teslimatı Kaydet</button>
                     </form>
@@ -209,8 +287,11 @@
 
         @if (!Model.AllowedStatuses.Any() && !Model.CanDeliver)
         {
-            <div class="alert alert-secondary">Bu kargo için yapılabilecek bir işlem yok.</div>
-        }
+            <div class="card">
+                @await Html.PartialAsync("_EmptyState", new EmptyStateModel(finished ? "task_alt" : "lock", "Yapılacak işlem yok",
+                finished ? "Kargo süreci tamamlandı." : "Bu kargo şu an başka bir noktada; işlem o noktadan yapılır."))
+        </div>
+                }
     </div>
 </div>
 

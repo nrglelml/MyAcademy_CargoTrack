@@ -1,4 +1,6 @@
-﻿namespace CargoTrack.WebUI.Models
+﻿using CargoTrack.Entity.Entities.Enums;
+
+namespace CargoTrack.WebUI.Models
 {
    
     public record PageHeaderModel(string Title, string? Subtitle = null,
@@ -9,4 +11,5 @@
 
     public record StatCardModel(string Label, string Value, string Icon,
                                 string? Hint = null, string Tone = "default", string? Url = null);
+    public record CargoStatusBadgeModel(CargoStatus Status, bool IsDelayed = false);
 }
