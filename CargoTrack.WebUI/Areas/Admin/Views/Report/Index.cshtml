@@ -2,103 +2,100 @@
 @{
     ViewData["Title"] = "Performans Raporları";
     string Rate(decimal? value) => value is null ? "-" : $"%{value:0.#}";
+
+    // Başarı oranına göre renk: %90 üstü yeşil, %75 altı kırmızı
+    string RateClass(decimal? value) => value switch
+    {
+        null => "text-muted",
+        >= 90 => "text-success",
+        < 75 => "text-danger",
+        _ => "text-warning"
+    };
 }
 
-<div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
-    <div>
-        <h3 class="mb-0">Performans Raporları</h3>
-        <div class="text-muted small">@Model.StartDate.ToString("dd.MM.yyyy") – @Model.EndDate.ToString("dd.MM.yyyy") · @Model.DayCount gün</div>
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel("Performans Raporları", $"{Model.StartDate:dd.MM.yyyy} – {Model.EndDate:dd.MM.yyyy} · {Model.DayCount} gün"))
+
+@* Dönem seçimi; boş bırakılırsa son 30 gün *@
+<form method="get" class="filter-card row g-2 align-items-end">
+    <div class="col-sm-4 col-lg-3">
+        <label class="form-label" for="startDate">Başlangıç</label>
+        <input type="date" id="startDate" name="StartDate" class="form-control" value="@Model.StartDate.ToString("yyyy-MM-dd")" />
     </div>
+    <div class="col-sm-4 col-lg-3">
+        <label class="form-label" for="endDate">Bitiş</label>
+        <input type="date" id="endDate" name="EndDate" class="form-control" value="@Model.EndDate.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="col-sm-4 col-lg-6 d-flex gap-2 flex-wrap">
+        <button class="btn btn-primary">Uygula</button>
+        @* Hazır dönemler *@
+        <a href="?StartDate=@DateTime.Today.AddDays(-6).ToString("yyyy-MM-dd")&EndDate=@DateTime.Today.ToString("yyyy-MM-dd")" class="btn btn-light">Son 7 gün</a>
+        <a asp-action="Index" class="btn btn-light">Son 30 gün</a>
+        <a href="?StartDate=@(new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).ToString("yyyy-MM-dd"))&EndDate=@DateTime.Today.ToString("yyyy-MM-dd")" class="btn btn-light">Bu ay</a>
+    </div>
+</form>
 
-    @* Dönem seçimi; boş bırakılırsa son 30 gün *@
-    <form method="get" class="d-flex gap-2 align-items-end">
-        <div>
-            <label class="form-label small mb-0" for="startDate">Başlangıç</label>
-            <input type="date" id="startDate" name="StartDate" class="form-control form-control-sm" value="@Model.StartDate.ToString("yyyy-MM-dd")" />
-        </div>
-        <div>
-            <label class="form-label small mb-0" for="endDate">Bitiş</label>
-            <input type="date" id="endDate" name="EndDate" class="form-control form-control-sm" value="@Model.EndDate.ToString("yyyy-MM-dd")" />
-        </div>
-        <button class="btn btn-sm btn-primary">Uygula</button>
-        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Son 30 gün</a>
-    </form>
-</div>
-
-@* Rapor 5: genel göstergeler *@
+@* genel göstergeler + Rapor 1: en çok gönderen / teslim eden şube *@
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-muted small">Ortalama Teslimat Süresi</div>
-                <div class="fs-3 fw-semibold">@(Model.Summary.AverageDeliveryDays is { } days ? $"{days:0.#} gün" : "-")</div>
-                <div class="small text-muted">Kabulden teslime · @Model.Summary.Delivered teslimat</div>
-            </div>
-        </div>
+    <div class="col-sm-6 col-xl-3">
+        @await Html.PartialAsync("_StatCard", new StatCardModel("Ort. Teslimat Süresi", Model.Summary.AverageDeliveryDays is { } days ? $"{days:0.#} gün" : "-", "timer", $"Kabulden teslime · {Model.Summary.Delivered} teslimat"))
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-muted small">Zamanında Teslimat Oranı</div>
-                <div class="fs-3 fw-semibold text-success">@Rate(Model.Summary.OnTimeRate)</div>
-            </div>
-        </div>
+    <div class="col-sm-6 col-xl-3">
+        @await Html.PartialAsync("_StatCard", new StatCardModel("Zamanında Teslimat", Rate(Model.Summary.OnTimeRate), "event_available", "Tahmini tarihinde veya önce", "success"))
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-muted small">İade Oranı</div>
-                <div class="fs-3 fw-semibold text-danger">@Rate(Model.Summary.ReturnRate)</div>
-                <div class="small text-muted">@Model.Summary.Returned iade</div>
-            </div>
-        </div>
+    <div class="col-sm-6 col-xl-3">
+        @await Html.PartialAsync("_StatCard", new StatCardModel("İade Oranı", Rate(Model.Summary.ReturnRate), "undo", $"{Model.Summary.Returned} iade", "danger"))
     </div>
-    <div class="col-6 col-lg-3">
-        @* Rapor 1: en fazla gönderen / teslim eden şube *@
-        <div class="card h-100">
-            <div class="card-body small">
-                <div class="text-muted">En fazla kargo gönderen</div>
-                <div class="fw-semibold mb-2">
-                    @(Model.TopSendingBranch is { } sending ? $"{sending.BranchName} ({sending.Accepted})" : "-")
-                </div>
-                <div class="text-muted">En fazla teslimat yapan</div>
-                <div class="fw-semibold">
-                    @(Model.TopDeliveringBranch is { } delivering ? $"{delivering.BranchName} ({delivering.Delivered})" : "-")
-                </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card flex-column gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="material-symbols-outlined text-warning">trophy</span>
+                <span class="stat-label">Dönemin Şubeleri</span>
+            </div>
+            <div class="small">
+                <div class="text-muted">En çok gönderen</div>
+                <div class="fw-bold">@(Model.TopSendingBranch is { } sending ? $"{sending.BranchName} · {sending.Accepted}" : "-")</div>
+            </div>
+            <div class="small">
+                <div class="text-muted">En çok teslim eden</div>
+                <div class="fw-bold">@(Model.TopDeliveringBranch is { } delivering ? $"{delivering.BranchName} · {delivering.Delivered}" : "-")</div>
             </div>
         </div>
     </div>
 </div>
 
-@* Rapor 2: şubelere göre işlem hacmi ve başarı oranı *@
-<div class="card mb-4">
-    <div class="card-header fw-semibold">Şube Performansı <span class="text-muted small fw-normal">(işlem hacmine göre)</span></div>
+@*  şubelere göre işlem hacmi ve başarı oranı *@
+<div class="table-card mb-4">
+    <div class="d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
+        <span class="fw-semibold">Şube Performansı</span>
+        <span class="small text-muted">İşlem hacmine göre · başarı = teslim / (teslim + iade)</span>
+    </div>
     <div class="table-responsive">
-        <table class="table table-sm table-hover mb-0 align-middle">
+        <table class="table table-hover align-middle">
             <thead>
                 <tr>
                     <th>Şube</th>
-                    <th>Şehir</th>
                     <th class="text-end">Gönderilen</th>
                     <th class="text-end">Teslim</th>
                     <th class="text-end">İade</th>
                     <th class="text-end">Hareket</th>
                     <th class="text-end">Günlük Hacim</th>
-                    <th class="text-end">Başarı Oranı</th>
+                    <th class="text-end">Başarı</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var branch in Model.Branches)
                 {
                     <tr>
-                        <td>@branch.BranchName</td>
-                        <td>@branch.CityName</td>
+                        <td>
+                            <div class="fw-semibold">@branch.BranchName</div>
+                            <div class="small text-muted">@branch.CityName</div>
+                        </td>
                         <td class="text-end">@branch.Accepted</td>
                         <td class="text-end">@branch.Delivered</td>
                         <td class="text-end">@branch.Returned</td>
                         <td class="text-end">@branch.MovementCount</td>
                         <td class="text-end">@branch.DailyVolume.ToString("0.#")</td>
-                        <td class="text-end fw-semibold">@Rate(branch.SuccessRate)</td>
+                        <td class="text-end fw-bold @RateClass(branch.SuccessRate)">@Rate(branch.SuccessRate)</td>
                     </tr>
                 }
             </tbody>
@@ -107,53 +104,64 @@
 </div>
 
 <div class="row g-3">
-    @* Rapor 3: en fazla geciken kargoya sahip şubeler *@
+    @*  en fazla geciken kargoya sahip şubeler *@
     <div class="col-lg-5">
-        <div class="card h-100">
-            <div class="card-header fw-semibold">En Fazla Geciken Şubeler</div>
+        <div class="table-card h-100">
+            <div class="px-3 py-3 border-bottom">
+                <div class="fw-semibold">En Fazla Geciken Şubeler</div>
+                <div class="small text-muted">Varış şubesine göre</div>
+            </div>
             @if (!Model.MostDelayedBranches.Any())
             {
-                <div class="card-body text-muted small">Gecikme yok.</div>
+                @await Html.PartialAsync("_EmptyState", new EmptyStateModel("check_circle", "Bu dönemde gecikme yok"))
             }
             else
             {
-                <table class="table table-sm mb-0">
-                    <thead><tr><th>Şube</th><th class="text-end" title="Dönemde tahmini tarihten sonra teslim edilen">Geç Teslim</th><th class="text-end" title="Şu an gecikmede olan">Şu An Geciken</th><th class="text-end">Toplam</th></tr></thead>
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Şube</th>
+                            <th class="text-end" title="Dönemde tahmini tarihten sonra teslim edilen">Geç Teslim</th>
+                            <th class="text-end" title="Şu an gecikmede olan">Şu An</th>
+                            <th class="text-end">Toplam</th>
+                        </tr>
+                    </thead>
                     <tbody>
                         @foreach (var branch in Model.MostDelayedBranches)
                         {
                             <tr>
-                                <td>@branch.BranchName</td>
+                                <td class="fw-semibold">@branch.BranchName</td>
                                 <td class="text-end">@branch.LateDelivered</td>
                                 <td class="text-end">
-                                    <a asp-area="Manager" asp-controller="Cargo" asp-action="Index" asp-route-BranchId="@branch.BranchId" asp-route-Direction="Incoming" asp-route-OnlyDelayed="true">@branch.CurrentlyDelayed</a>
+                                    <a href="/Manager/Cargo/Index?BranchId=@branch.BranchId&Direction=Incoming&OnlyDelayed=true" title="Geciken kargoları listele">@branch.CurrentlyDelayed</a>
                                 </td>
-                                <td class="text-end fw-semibold text-danger">@branch.TotalDelayed</td>
+                                <td class="text-end fw-bold text-danger">@branch.TotalDelayed</td>
                             </tr>
                         }
                     </tbody>
                 </table>
             }
-            <div class="card-footer bg-white small text-muted">Gecikmeler varış şubesine göre sayılır.</div>
         </div>
     </div>
 
-    @* Rapor 4: personel performansı *@
+    @*  personel performansı *@
     <div class="col-lg-7">
-        <div class="card h-100">
-            <div class="card-header fw-semibold">Personel Performansı</div>
+        <div class="table-card h-100">
+            <div class="px-3 py-3 border-bottom">
+                <div class="fw-semibold">Personel Performansı</div>
+                <div class="small text-muted">Teslimat sayısına göre</div>
+            </div>
             @if (!Model.Employees.Any())
             {
-                <div class="card-body text-muted small">Personel kaydı yok.</div>
+                @await Html.PartialAsync("_EmptyState", new EmptyStateModel("badge", "Personel kaydı yok"))
             }
             else
             {
                 <div class="table-responsive">
-                    <table class="table table-sm mb-0">
+                    <table class="table align-middle">
                         <thead>
                             <tr>
                                 <th>Personel</th>
-                                <th>Görev / Yer</th>
                                 <th class="text-end">Teslimat</th>
                                 <th class="text-end">Başarısız</th>
                                 <th class="text-end">Başarı</th>
@@ -164,11 +172,13 @@
                             @foreach (var employee in Model.Employees)
                             {
                                 <tr>
-                                    <td>@employee.FullName</td>
-                                    <td class="small">@employee.Position.GetDisplayName()<br /><span class="text-muted">@employee.WorkplaceName</span></td>
+                                    <td>
+                                        <div class="fw-semibold">@employee.FullName</div>
+                                        <div class="small text-muted">@employee.Position.GetDisplayName() · @employee.WorkplaceName</div>
+                                    </td>
                                     <td class="text-end">@employee.Deliveries</td>
                                     <td class="text-end">@employee.FailedDeliveries</td>
-                                    <td class="text-end">@Rate(employee.SuccessRate)</td>
+                                    <td class="text-end fw-bold @RateClass(employee.SuccessRate)">@Rate(employee.SuccessRate)</td>
                                     <td class="text-end" title="Dönemde @employee.MovementCount hareket">@employee.DailyMovements.ToString("0.#")</td>
                                 </tr>
                             }

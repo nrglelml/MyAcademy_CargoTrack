@@ -1,0 +1,31 @@
+﻿@model (string? Name, Guid CityId, string? Address, string? PhoneNumber)
+
+<div class="row g-3">
+    <div class="col-md-7">
+        <label class="form-label" for="Name">Şube adı</label>
+        <input id="Name" name="Name" value="@Model.Name" class="form-control" placeholder="Kadıköy Şubesi" />
+        @Html.ValidationMessage("Name", new { @class = "text-danger small" })
+    </div>
+    <div class="col-md-5">
+        <label class="form-label" for="CityId">Şehir</label>
+        <select id="CityId" name="CityId" class="form-select">
+            <option value="">Şehir seçin</option>
+            @foreach (var city in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.cities)
+            {
+                <option value="@city.Value" selected="@(city.Value == Model.CityId.ToString())">@city.Text</option>
+            }
+        </select>
+        @Html.ValidationMessage("CityId", new { @class = "text-danger small" })
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="Address">Adres</label>
+        <textarea id="Address" name="Address" rows="2" class="form-control" placeholder="Mahalle, cadde, numara">@Model.Address</textarea>
+        <div class="form-hint">Sitedeki Şubelerimiz sayfasında ve haritada gösterilir.</div>
+        @Html.ValidationMessage("Address", new { @class = "text-danger small" })
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="PhoneNumber">Telefon</label>
+        <input id="PhoneNumber" name="PhoneNumber" value="@Model.PhoneNumber" type="tel" inputmode="numeric" maxlength="11" class="form-control" placeholder="02161234567" />
+        @Html.ValidationMessage("PhoneNumber", new { @class = "text-danger small" })
+    </div>
+</div>

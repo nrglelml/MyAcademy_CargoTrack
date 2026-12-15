@@ -1,0 +1,13 @@
+﻿@model List<DailyCountDto>
+
+<div class="card h-100">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">@ViewBag.Title</span>
+        <span class="small text-muted">Toplam @ViewBag.Total</span>
+    </div>
+    <div class="card-body">
+        <div class="chart-box">
+            <canvas data-chart='@Json.Serialize(ViewBag.ChartConfig)' aria-label="@ViewBag.Title grafiği"></canvas>
+        </div>
+    </div>
+</div>

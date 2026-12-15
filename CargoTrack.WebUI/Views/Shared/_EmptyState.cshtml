@@ -1,0 +1,14 @@
+﻿@model EmptyStateModel
+
+<div class="empty-state">
+    <span class="empty-state-icon material-symbols-outlined">@Model.Icon</span>
+    <div class="fw-semibold">@Model.Title</div>
+    @if (Model.Text is not null)
+    {
+        <div class="small text-muted mt-1">@Model.Text</div>
+    }
+    @if (Model.ActionUrl is not null)
+    {
+        <a href="@Model.ActionUrl" class="btn btn-sm btn-primary mt-3">@Model.ActionText</a>
+    }
+</div>

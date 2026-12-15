@@ -1,4 +1,5 @@
-﻿using CargoTrack.Business.Services.Branches;
+﻿using CargoTrack.Business.Exceptions;
+using CargoTrack.Business.Services.Branches;
 using CargoTrack.Business.Services.Cities;
 using CargoTrack.DTO.DTOs.BranchDtos;
 using Microsoft.AspNetCore.Mvc;
@@ -17,14 +18,11 @@ namespace CargoTrack.WebUI.Areas.Admin.Controllers
 
             var sortedCities = cities.OrderBy(x=>x.Name).ToList();
 
-            ViewBag.cities = (from city in sortedCities
-                              select new SelectListItem
-                              {
-                                  Text = city.Name,
-                                  Value = city.Id.ToString()
-                              }).ToList();
+            ViewBag.cities = cities
+               .OrderBy(x => x.Name)
+               .Select(city => new SelectListItem(city.Name, city.Id.ToString()))
+               .ToList();
         }
-
 
 
         public async Task<IActionResult> Index([FromQuery] BranchFilterDto filter)
@@ -51,6 +49,7 @@ namespace CargoTrack.WebUI.Areas.Admin.Controllers
             }
 
             await _branchService.CreateAsync(branchDto);
+            TempData["success"] = $"{branchDto.Name} eklendi.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -71,6 +70,7 @@ namespace CargoTrack.WebUI.Areas.Admin.Controllers
             }
 
             await _branchService.UpdateAsync(branchDto);
+            TempData["success"] = $"{branchDto.Name} güncellendi.";
             return RedirectToAction(nameof(Index));
 
         }
@@ -79,11 +79,18 @@ namespace CargoTrack.WebUI.Areas.Admin.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(Guid id)
         {
-            await _branchService.DeleteAsync(id);
-            TempData["success"] = "Şube kaydı silindi.";
+            try
+            {
+                await _branchService.DeleteAsync(id);
+                TempData["success"] = "Şube silindi.";
+            }
+            catch (BusinessRuleException ex)
+            {
+                TempData["error"] = ex.Message;
+            }
             return RedirectToAction(nameof(Index));
         }
-     
+
 
 
 

@@ -1,0 +1,27 @@
+﻿@model List<StatusCountDto>
+
+<div class="card h-100">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">@ViewBag.Title</span>
+        @if (ViewBag.Subtitle is string subtitle)
+        {
+            <span class="small text-muted">@subtitle</span>
+        }
+    </div>
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            @await Html.PartialAsync("_EmptyState", new CargoTrack.WebUI.Models.EmptyStateModel("donut_large", "Henüz kargo yok"))
+        }
+        else
+        {
+            <div class="chart-box chart-box-doughnut">
+                <canvas data-chart='@Json.Serialize(ViewBag.ChartConfig)' aria-label="@ViewBag.Title grafiği"></canvas>
+                <div class="chart-center">
+                    <div class="chart-center-value">@ViewBag.Total</div>
+                    <div class="chart-center-label">kargo</div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

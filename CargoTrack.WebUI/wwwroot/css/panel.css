@@ -442,3 +442,389 @@ a.card:hover {
         margin-left: 0;
     }
 }
+
+/* Sayfa başlığı (_PageHeader) */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    font-size: 1.75rem;
+    margin: 0;
+}
+
+.page-subtitle {
+    color: #74777e;
+    margin: .25rem 0 0;
+    max-width: 720px;
+}
+
+/* Boş durum (_EmptyState) */
+.empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--ct-muted);
+}
+
+.empty-state-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--ct-surface-low);
+    color: #74777e;
+    font-size: 28px;
+    margin-bottom: .75rem;
+}
+
+/* Sayaç kartı (_StatCard) */
+.stat-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    height: 100%;
+    padding: 1.25rem;
+    background: #fff;
+    color: var(--ct-text);
+    text-decoration: none;
+    border: 1px solid rgba(196, 198, 206, .6);
+    border-radius: .75rem;
+    box-shadow: 0 1px 2px rgba(11, 28, 48, .04);
+    transition: box-shadow .15s ease, transform .15s ease;
+}
+
+.stat-link:hover {
+    color: var(--ct-text);
+    box-shadow: 0 6px 18px rgba(11, 28, 48, .08);
+    transform: translateY(-1px);
+}
+
+.stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: .75rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--ct-surface);
+    color: var(--ct-navy);
+}
+
+    .stat-icon .material-symbols-outlined {
+        font-size: 24px;
+    }
+
+.stat-label {
+    font-size: .8rem;
+    font-weight: 600;
+    color: #74777e;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ct-navy);
+}
+
+.stat-hint {
+    font-size: .8rem;
+    color: #74777e;
+    margin-top: .15rem;
+}
+
+.stat-success .stat-icon {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+}
+
+.stat-success .stat-value {
+    color: #2e7d32;
+}
+
+.stat-danger .stat-icon {
+    background-color: #ffebee;
+    color: #c62828;
+}
+
+.stat-danger .stat-value {
+    color: #c62828;
+}
+
+.stat-warning .stat-icon {
+    background-color: #fff3e0;
+    color: #e65100;
+}
+
+.stat-info .stat-icon {
+    background-color: #e3f2fd;
+    color: #1565c0;
+}
+
+/* Grafikler */
+.chart-box {
+    position: relative;
+    height: 280px;
+}
+
+.chart-box-doughnut {
+    height: 300px;
+}
+
+.chart-center {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+}
+
+.chart-center-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--ct-navy);
+    line-height: 1;
+}
+
+.chart-center-label {
+    font-size: .75rem;
+    color: #74777e;
+}
+
+/* Filtre kartı */
+.filter-card {
+    background: #fff;
+    border: 1px solid rgba(196, 198, 206, .6);
+    border-radius: .75rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+    .filter-card .form-label {
+        font-size: .8rem;
+        color: #74777e;
+        margin-bottom: .25rem;
+    }
+
+/* Tablo kartı: kartın içindeki tablo kenarsız ve yuvarlak köşeli */
+.table-card {
+    background: #fff;
+    border: 1px solid rgba(196, 198, 206, .6);
+    border-radius: .75rem;
+    overflow: hidden;
+}
+
+    .table-card .table {
+        margin-bottom: 0;
+    }
+
+        .table-card .table > :not(caption) > * > * {
+            padding: .85rem 1rem;
+        }
+
+        .table-card .table > thead th {
+            background-color: var(--ct-surface-low);
+            border-bottom: 1px solid rgba(196, 198, 206, .6);
+        }
+
+.table-card-footer {
+    padding: .75rem 1rem;
+    border-top: 1px solid rgba(196, 198, 206, .6);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* Tablodaki ikon butonları (Düzenle / Sil) */
+.btn-icon {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .5rem;
+}
+
+    .btn-icon .material-symbols-outlined {
+        font-size: 18px;
+    }
+
+/* Durum rozetleri (Aktif / Pasif) */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .8rem;
+    font-weight: 600;
+    padding: .25rem .65rem;
+    border-radius: 999px;
+}
+
+    .status-pill::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+.status-active {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.status-passive {
+    background: #eceff1;
+    color: #607d8b;
+}
+
+/* Avatar (baş harfler) */
+.avatar-sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--ct-surface);
+    color: var(--ct-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: .8rem;
+    flex-shrink: 0;
+}
+
+/* Form kartı: ortalanmış, başlıklı */
+.form-card {
+    background: #fff;
+    border: 1px solid rgba(196, 198, 206, .6);
+    border-radius: .75rem;
+    max-width: 760px;
+}
+
+.form-card-body {
+    padding: 1.5rem;
+}
+
+.form-card-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid rgba(196, 198, 206, .6);
+    display: flex;
+    gap: .5rem;
+    justify-content: flex-end;
+    background: #fcfdff;
+    border-radius: 0 0 .75rem .75rem;
+}
+
+.form-section-title {
+    font-size: .8rem;
+    font-weight: 700;
+    color: #74777e;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin: 0 0 1rem;
+}
+
+.form-hint {
+    font-size: .8rem;
+    color: #74777e;
+    margin-top: .25rem;
+}
+
+.field-validation-error, .text-danger.small {
+    font-size: .85rem;
+}
+
+.input-validation-error {
+    border-color: #c62828 !important;
+}
+
+/* Ayar satırı: açıklamalı anahtar (aktif / pasif) */
+.switch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: .85rem 1rem;
+    border: 1px solid rgba(196, 198, 206, .6);
+    border-radius: .75rem;
+    background: var(--ct-bg);
+}
+
+    .switch-row .form-check-input {
+        width: 2.6em;
+        height: 1.4em;
+        margin: 0;
+        cursor: pointer;
+    }
+
+/* Onay penceresi */
+.confirm-modal {
+    border: none;
+    border-radius: 1rem;
+}
+
+.confirm-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #ffebee;
+    color: #c62828;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+    .confirm-icon .material-symbols-outlined {
+        font-size: 28px;
+    }
+
+/* Renkli yumuşak rozetler (Bootstrap 5.1'de "-subtle" sınıfları yok) */
+.tone-success {
+    background-color: #e8f5e9 !important;
+    color: #2e7d32 !important;
+}
+
+.tone-danger {
+    background-color: #ffebee !important;
+    color: #c62828 !important;
+}
+
+.tone-warning {
+    background-color: #fff3e0 !important;
+    color: #e65100 !important;
+}
+
+.tone-info {
+    background-color: #e5eeff !important;
+    color: #001e3c !important;
+}
+
+.tone-muted {
+    background-color: #eceff1 !important;
+    color: #607d8b !important;
+}
+
+/* Hata yokken doğrulama özeti (validation summary) kutusu gizlenir */
+.validation-summary-valid {
+    display: none;
+}
+
+.validation-summary-errors ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}

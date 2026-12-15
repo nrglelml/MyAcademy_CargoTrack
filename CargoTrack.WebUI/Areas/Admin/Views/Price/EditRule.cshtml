@@ -4,35 +4,60 @@
     var rule = (ResultCargoPriceDto)ViewBag.Rule;
 }
 
-<h3 class="mb-3">@rule.DistanceType.GetDisplayName() / @rule.DeliveryType.GetDisplayName()</h3>
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel($"{rule.DistanceType.GetDisplayName()} · {rule.DeliveryType.GetDisplayName()}", "Fiyat kuralını düzenleyin. Ondalık değerleri virgülle yazın (ör. 12,50)."))
 
-@* Ondalık değerler Türkçe yazılır: 12,50 *@
-<form method="post" class="card card-body" style="max-width:520px">
+<form method="post" class="form-card" style="max-width:640px">
     <input type="hidden" asp-for="Id" />
+    <div class="form-card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
-    <label class="form-label">Baz ücret (₺)</label>
-    <input asp-for="BasePrice" type="text" inputmode="decimal" class="form-control" />
-    <span asp-validation-for="BasePrice" class="text-danger small"></span>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="BasePrice" class="form-label">Baz ücret</label>
+                <div class="input-group">
+                    <input asp-for="BasePrice" type="text" inputmode="decimal" class="form-control" />
+                    <span class="input-group-text">₺</span>
+                </div>
+                <span asp-validation-for="BasePrice" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="EstimatedDeliveryDays" class="form-label">Tahmini teslim süresi</label>
+                <div class="input-group">
+                    <input asp-for="EstimatedDeliveryDays" type="number" min="1" max="15" class="form-control" />
+                    <span class="input-group-text">iş günü</span>
+                </div>
+                <span asp-validation-for="EstimatedDeliveryDays" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="IncludedWeight" class="form-label">Baz ücrete dahil ağırlık</label>
+                <div class="input-group">
+                    <input asp-for="IncludedWeight" type="text" inputmode="decimal" class="form-control" />
+                    <span class="input-group-text">kg / desi</span>
+                </div>
+                <span asp-validation-for="IncludedWeight" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="PricePerExtraKg" class="form-label">Ek kg ücreti</label>
+                <div class="input-group">
+                    <input asp-for="PricePerExtraKg" type="text" inputmode="decimal" class="form-control" />
+                    <span class="input-group-text">₺ / kg</span>
+                </div>
+                <span asp-validation-for="PricePerExtraKg" class="text-danger small"></span>
+            </div>
+        </div>
 
-    <label class="form-label mt-3">Baz ücrete dahil ağırlık (kg / desi)</label>
-    <input asp-for="IncludedWeight" type="text" inputmode="decimal" class="form-control" />
-    <span asp-validation-for="IncludedWeight" class="text-danger small"></span>
-
-    <label class="form-label mt-3">Ek kg ücreti (₺)</label>
-    <input asp-for="PricePerExtraKg" type="text" inputmode="decimal" class="form-control" />
-    <span asp-validation-for="PricePerExtraKg" class="text-danger small"></span>
-
-    <label class="form-label mt-3">Tahmini teslim süresi (iş günü)</label>
-    <input asp-for="EstimatedDeliveryDays" type="number" min="1" max="15" class="form-control" />
-    <span asp-validation-for="EstimatedDeliveryDays" class="text-danger small"></span>
-
-    <div class="form-check mt-3">
-        <input class="form-check-input" type="checkbox" asp-for="IsActive" />
-        <label class="form-check-label" asp-for="IsActive">Aktif (pasif kural varken bu güzergaha kargo kabul edilemez)</label>
+        <div class="switch-row mt-4">
+            <div>
+                <div class="fw-semibold">Kural aktif</div>
+                <div class="form-hint mt-0">Pasif kural varken bu mesafe ve teslimat tipiyle kargo kabul edilemez.</div>
+            </div>
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" asp-for="IsActive" />
+            </div>
+        </div>
     </div>
-
-    <div class="mt-4 d-flex gap-2">
-        <button class="btn btn-dark">Kaydet</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+    <div class="form-card-footer">
+        <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+        <button class="btn btn-primary">Kaydet</button>
     </div>
 </form>

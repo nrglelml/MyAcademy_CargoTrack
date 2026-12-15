@@ -1,0 +1,18 @@
+﻿@model PageHeaderModel
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@Model.Title</h1>
+        @if (Model.Subtitle is not null)
+        {
+            <p class="page-subtitle">@Model.Subtitle</p>
+        }
+    </div>
+    @if (Model.ActionUrl is not null)
+    {
+        <a href="@Model.ActionUrl" class="btn btn-primary d-inline-flex align-items-center gap-1">
+            <span class="material-symbols-outlined">@Model.ActionIcon</span>
+            @Model.ActionText
+        </a>
+    }
+</div>

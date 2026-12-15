@@ -2,24 +2,37 @@
 @{
     ViewData["Title"] = "İşlem Kayıtları";
     var filter = (AuditLogFilterDto)ViewBag.Filter;
+    var hasFilter = !string.IsNullOrEmpty(filter.Search) || filter.EntityName is not null || filter.ActionType is not null
+                    || filter.DateFrom is not null || filter.DateTo is not null;
 
     // Filtrede seçilebilecek kayıt türleri (AuditLog.EntityName değerleri)
-    var entityNames = new (string Value, string Text)[]
+    var entityNames = new (string Value, string Text, string Icon)[]
     {
-        ("Cargo", "Kargo"), ("Employee", "Personel"), ("CargoPrice", "Fiyat kuralı"),
-        ("AdditionalServicePrice", "Ek hizmet ücreti"), ("AppUser", "Kullanıcı / rol")
+        ("Cargo", "Kargo", "inventory_2"), ("Employee", "Personel", "badge"), ("CargoPrice", "Fiyat kuralı", "sell"),
+        ("AdditionalServicePrice", "Ek hizmet ücreti", "add_card"), ("AppUser", "Kullanıcı / rol", "group")
+    };
+    string EntityText(string name) => entityNames.FirstOrDefault(e => e.Value == name).Text ?? name;
+    string EntityIcon(string name) => entityNames.FirstOrDefault(e => e.Value == name).Icon ?? "description";
+
+    // İşlem türü renkleri
+    string ActionClass(AuditActionType type) => type switch
+    {
+        AuditActionType.Create => "tone-success",
+        AuditActionType.Delete => "tone-danger",
+        AuditActionType.StatusChange => "tone-warning",
+        _ => "tone-info"
     };
 }
 
-<h3 class="mb-3">İşlem Kayıtları</h3>
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel("İşlem Kayıtları", "Kargo durum değişiklikleri, personel, fiyat ve rol işlemleri: kim, ne zaman, neyi değiştirdi."))
 
-<form method="get" class="row g-2 align-items-end mb-3">
-    <div class="col-md-3">
-        <label class="form-label small">Ara</label>
+<form method="get" class="filter-card row g-2 align-items-end">
+    <div class="col-lg-3">
+        <label class="form-label">Ara</label>
         <input name="Search" value="@filter.Search" class="form-control" placeholder="Kullanıcı, takip no, açıklama" />
     </div>
-    <div class="col-md-2">
-        <label class="form-label small">Kayıt türü</label>
+    <div class="col-sm-6 col-lg-2">
+        <label class="form-label">Kayıt türü</label>
         <select name="EntityName" class="form-select">
             <option value="">Tümü</option>
             @foreach (var entity in entityNames)
@@ -28,8 +41,8 @@
             }
         </select>
     </div>
-    <div class="col-md-2">
-        <label class="form-label small">İşlem</label>
+    <div class="col-sm-6 col-lg-2">
+        <label class="form-label">İşlem</label>
         <select name="ActionType" class="form-select">
             <option value="">Tümü</option>
             @foreach (var action in Enum.GetValues<AuditActionType>())
@@ -38,59 +51,90 @@
             }
         </select>
     </div>
-    <div class="col-md-2">
-        <label class="form-label small">Başlangıç</label>
+    <div class="col-sm-6 col-lg-2">
+        <label class="form-label">Başlangıç</label>
         <input type="date" name="DateFrom" value="@filter.DateFrom?.ToString("yyyy-MM-dd")" class="form-control" />
     </div>
-    <div class="col-md-2">
-        <label class="form-label small">Bitiş</label>
+    <div class="col-sm-6 col-lg-2">
+        <label class="form-label">Bitiş</label>
         <input type="date" name="DateTo" value="@filter.DateTo?.ToString("yyyy-MM-dd")" class="form-control" />
     </div>
-    <div class="col-md-1">
-        <button class="btn btn-primary w-100">Filtrele</button>
+    <div class="col-lg-1 d-flex gap-1">
+        <button class="btn btn-primary flex-fill" title="Filtrele"><span class="material-symbols-outlined">filter_alt</span></button>
+        @if (hasFilter)
+        {
+            <a asp-action="Index" class="btn btn-light" title="Filtreleri temizle"><span class="material-symbols-outlined">close</span></a>
+        }
     </div>
 </form>
 
-<div class="card">
-    <table class="table table-sm align-middle mb-0">
-        <thead class="table-light">
-            <tr><th style="width:150px">Tarih</th><th>Kullanıcı</th><th>İşlem</th><th>Açıklama</th><th>Değişiklik</th></tr>
-        </thead>
-        <tbody>
-            @if (!Model.Items.Any())
-            {
-                <tr><td colspan="5" class="text-center text-muted py-4">Bu filtrelere uyan kayıt yok.</td></tr>
-            }
-            @foreach (var log in Model.Items)
-            {
-                <tr>
-                    <td class="small">@log.CreatedDate.ToString("dd.MM.yyyy HH:mm:ss")</td>
-                    <td class="small">@log.UserName</td>
-                    <td><span class="badge bg-light text-dark border">@log.ActionType.GetDisplayName()</span></td>
-                    <td class="small">@log.Description</td>
-                    <td class="small">
-                        @if (log.OldValues is not null || log.NewValues is not null)
+<div class="table-card">
+    @if (!Model.Items.Any())
+    {
+        @await Html.PartialAsync("_EmptyState", new EmptyStateModel("history", "Kayıt bulunamadı", hasFilter ? "Bu filtrelere uyan işlem kaydı yok." : "Henüz kaydedilmiş bir işlem yok."))
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr><th style="width:150px">Tarih</th><th>Kullanıcı</th><th>İşlem</th><th>Açıklama</th><th style="width:110px"></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var log in Model.Items)
+                    {
+                        var hasValues = log.OldValues is not null || log.NewValues is not null;
+                        <tr>
+                            <td class="small">
+                                <div class="fw-semibold">@log.CreatedDate.ToString("dd.MM.yyyy")</div>
+                                <div class="text-muted">@log.CreatedDate.ToString("HH:mm:ss")</div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar-sm">@(string.IsNullOrEmpty(log.UserName) ? "?" : log.UserName[..1].ToUpper())</span>
+                                    <span class="small fw-semibold">@log.UserName</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge @ActionClass(log.ActionType)">@log.ActionType.GetDisplayName()</span>
+                                <div class="small text-muted mt-1 d-flex align-items-center gap-1">
+                                    <span class="material-symbols-outlined" style="font-size:16px">@EntityIcon(log.EntityName)</span>@EntityText(log.EntityName)
+                                </div>
+                            </td>
+                            <td class="small">@log.Description</td>
+                            <td class="text-end">
+                                @if (hasValues)
+                                {
+                                    <button class="btn btn-sm btn-light" type="button" data-bs-toggle="collapse" data-bs-target="#log-@log.Id">
+                                        Değişiklik
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                        @if (hasValues)
                         {
-                            <details>
-                                <summary class="text-primary">Göster</summary>
-                                @if (log.OldValues is not null)
-                                {
-                                    <div class="text-muted mt-1">Eski:</div>
-                                    <code class="d-block text-break">@log.OldValues</code>
-                                }
-                                @if (log.NewValues is not null)
-                                {
-                                    <div class="text-muted mt-1">Yeni:</div>
-                                    <code class="d-block text-break">@log.NewValues</code>
-                                }
-                            </details>
+                            <tr class="collapse" id="log-@log.Id">
+                                <td colspan="5" class="bg-light">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="small fw-semibold text-danger mb-1">Önceki değer</div>
+                                            <pre class="small bg-white border rounded p-2 mb-0" style="white-space:pre-wrap">@(log.OldValues ?? "-")</pre>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="small fw-semibold text-success mb-1">Yeni değer</div>
+                                            <pre class="small bg-white border rounded p-2 mb-0" style="white-space:pre-wrap">@(log.NewValues ?? "-")</pre>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
                         }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-    <div class="card-footer bg-white">
-        <partial name="_Pagination" model="PaginationModel.From(Model)" />
-    </div>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="table-card-footer">
+            <span class="small text-muted">Toplam @Model.TotalCount kayıt</span>
+            <partial name="_Pagination" model="PaginationModel.From(Model)" />
+        </div>
+    }
 </div>

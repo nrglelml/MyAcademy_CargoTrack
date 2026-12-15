@@ -26,11 +26,13 @@ namespace CargoTrack.WebUI.Areas.Admin.Controllers
             return View(roles);
         }
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> AssignRole(List<RoleAssignDto> model, Guid? managerBranchId)
         {
             try
             {
                 await _userService.AssignRolesAsync(model, managerBranchId);
+                TempData["success"] = "Roller güncellendi.";
                 return RedirectToAction(nameof(Index));
             }
             catch (BusinessRuleException ex)

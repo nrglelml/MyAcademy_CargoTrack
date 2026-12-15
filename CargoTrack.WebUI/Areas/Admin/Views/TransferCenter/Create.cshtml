@@ -3,27 +3,15 @@
     ViewData["Title"] = "Yeni Transfer Merkezi";
 }
 
-<h3 class="mb-3">Yeni Transfer Merkezi</h3>
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel("Yeni Transfer Merkezi", "Eklenen merkez, kargo hareket girişinde seçilebilir."))
 
-<form method="post" class="card card-body" style="max-width:640px">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-    <label class="form-label">Merkez adı</label>
-    <input asp-for="Name" class="form-control" placeholder="Gebze Transfer Merkezi" />
-    <span asp-validation-for="Name" class="text-danger small"></span>
-
-    <label class="form-label mt-3">Şehir</label>
-    <select asp-for="CityId" asp-items="@ViewBag.Cities" class="form-select">
-        <option value="">-- Şehir seçin --</option>
-    </select>
-    <span asp-validation-for="CityId" class="text-danger small"></span>
-
-    <label class="form-label mt-3">Adres</label>
-    <textarea asp-for="Address" class="form-control" rows="2"></textarea>
-    <span asp-validation-for="Address" class="text-danger small"></span>
-
-    <div class="mt-4 d-flex gap-2">
-        <button class="btn btn-dark">Kaydet</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+<form method="post" class="form-card">
+    <div class="form-card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <partial name="_TransferCenterFields" model="(Model?.Name, Model?.CityId ?? Guid.Empty, Model?.Address)" />
+    </div>
+    <div class="form-card-footer">
+        <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+        <button class="btn btn-primary">Kaydet</button>
     </div>
 </form>

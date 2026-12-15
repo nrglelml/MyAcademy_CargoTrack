@@ -21,7 +21,7 @@
             <span>CargoTrack<small>@panelTitle</small></span>
         </a>
 
-     
+        @* Menü, area ve role göre ViewComponent'te oluşturulur *@
         @await Component.InvokeAsync("PanelMenu")
 
         <div class="panel-sidebar-footer">
@@ -85,7 +85,24 @@
         </main>
     </div>
 
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content confirm-modal">
+                <div class="modal-body text-center p-4">
+                    <div class="confirm-icon"><span class="material-symbols-outlined">delete</span></div>
+                    <h5 class="mb-2" data-confirm-title></h5>
+                    <p class="text-muted mb-4" data-confirm-text></p>
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Vazgeç</button>
+                        <button type="button" class="btn btn-danger px-4" data-confirm-ok>Evet, sil</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/panel.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

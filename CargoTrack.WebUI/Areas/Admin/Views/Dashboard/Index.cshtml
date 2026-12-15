@@ -1,147 +1,83 @@
 ﻿@model AdminDashboardDto
 @{
     ViewData["Title"] = "Panel";
-
-    // Grafik verileri (Chart.js)
-    var dayLabels = Model.Last7Days.Select(d => d.Date.ToString("dd MMM ddd")).ToList();
-    var dayCounts = Model.Last7Days.Select(d => d.Count).ToList();
-    var statusItems = Model.StatusDistribution.Where(s => s.Count > 0).ToList();
-    var statusLabels = statusItems.Select(s => s.Status.GetDisplayName()).ToList();
-    var statusCounts = statusItems.Select(s => s.Count).ToList();
-
     string Rate(decimal? value) => value is null ? "-" : $"%{value:0.#}";
 }
 
-<h3 class="mb-4">Genel Bakış</h3>
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel("Genel Bakış", $"{DateTime.Today:d MMMM yyyy dddd} · tüm şubelerin özeti", "Raporlar", "/Admin/Report/Index", "bar_chart"))
 
-@* Sayaç kartları (tasarım 96 numaralı görevde yenilenecek) *@
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-muted small">Toplam Kargo</div>
-                <div class="fs-3 fw-semibold">@Model.TotalCargos</div>
-                <div class="small text-muted">Bugün kabul: @Model.AcceptedToday</div>
-            </div>
-        </div>
+    <div class="col-sm-6 col-xl-3">
+        @await Html.PartialAsync("_StatCard", new StatCardModel("Toplam Kargo", Model.TotalCargos.ToString("N0"), "inventory_2", $"Bugün kabul: {Model.AcceptedToday}"))
     </div>
-    <div class="col-6 col-lg-3">
-        <a class="card h-100 text-decoration-none text-dark" asp-area="Manager" asp-controller="Cargo" asp-action="Index" asp-route-Completed="false">
-            <div class="card-body">
-                <div class="text-muted small">Aktif Kargo</div>
-                <div class="fs-3 fw-semibold">@Model.ActiveCargos</div>
-                <div class="small text-muted">Bugün teslim: @Model.DeliveredToday</div>
-            </div>
-        </a>
+    <div class="col-sm-6 col-xl-3">
+        @await Html.PartialAsync("_StatCard", new StatCardModel("Aktif Kargo", Model.ActiveCargos.ToString("N0"), "local_shipping", $"Bugün teslim: {Model.DeliveredToday}", "info", "/Manager/Cargo/Index?Completed=false"))
     </div>
-    <div class="col-6 col-lg-3">
-        <a class="card h-100 text-decoration-none text-dark border-danger" asp-area="Manager" asp-controller="Cargo" asp-action="Index" asp-route-OnlyDelayed="true">
-            <div class="card-body">
-                <div class="text-muted small">Geciken</div>
-                <div class="fs-3 fw-semibold text-danger">@Model.DelayedCargos</div>
-                <div class="small text-muted">Sorunlu toplam: @Model.ProblemCargos</div>
-            </div>
-        </a>
+    <div class="col-sm-6 col-xl-3">
+        @await Html.PartialAsync("_StatCard", new StatCardModel("Geciken", Model.DelayedCargos.ToString("N0"), "schedule", $"Sorunlu toplam: {Model.ProblemCargos}", "danger", "/Manager/Cargo/Index?OnlyDelayed=true"))
     </div>
-    <div class="col-6 col-lg-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-muted small">Teslimat Başarı Oranı</div>
-                <div class="fs-3 fw-semibold text-success">@Rate(Model.DeliveryRate)</div>
-                <div class="small text-muted">Zamanında teslim: @Rate(Model.OnTimeRate)</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a class="card h-100 text-decoration-none text-dark" asp-controller="Branch" asp-action="Index">
-            <div class="card-body">
-                <div class="text-muted small">Aktif Şube</div>
-                <div class="fs-3 fw-semibold">@Model.ActiveBranchCount</div>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <a class="card h-100 text-decoration-none text-dark" asp-controller="Employee" asp-action="Index">
-            <div class="card-body">
-                <div class="text-muted small">Aktif Personel</div>
-                <div class="fs-3 fw-semibold">@Model.ActiveEmployeeCount</div>
-            </div>
-        </a>
+    <div class="col-sm-6 col-xl-3">
+        @await Html.PartialAsync("_StatCard", new StatCardModel("Teslimat Başarısı", Rate(Model.DeliveryRate), "verified", $"Zamanında teslim: {Rate(Model.OnTimeRate)}", "success"))
     </div>
 </div>
 
 <div class="row g-3 mb-4">
     <div class="col-lg-8">
-        <div class="card h-100">
-            <div class="card-header fw-semibold">Son 7 Gün · Kabul Edilen Kargo</div>
-            <div class="card-body"><canvas id="dailyChart" height="120"></canvas></div>
+        @await Component.InvokeAsync("DailyCargoChart", new { days = Model.Last7Days })
+    </div>
+    <div class="col-lg-4">
+        @await Component.InvokeAsync("StatusChart", new { items = Model.StatusDistribution })
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="table-card h-100">
+            <div class="d-flex justify-content-between align-items-center px-3 py-3 border-bottom">
+                <span class="fw-semibold">En Yoğun 5 Şube</span>
+                <span class="small text-muted">Son 30 gün · çıkan + gelen kargo</span>
+            </div>
+            @if (!Model.BusiestBranches.Any())
+            {
+                @await Html.PartialAsync("_EmptyState", new EmptyStateModel("store", "Son 30 günde kargo hareketi yok"))
+            }
+            else
+            {
+                var max = Model.BusiestBranches.Max(b => b.CargoCount);
+                <table class="table table-hover align-middle">
+                    <tbody>
+                        @for (var i = 0; i < Model.BusiestBranches.Count; i++)
+                        {
+                            var branch = Model.BusiestBranches[i];
+                            <tr>
+                                <td style="width:48px"><span class="avatar-sm">@(i + 1)</span></td>
+                                <td>
+                                    <div class="fw-semibold">@branch.BranchName</div>
+                                    <div class="small text-muted">@branch.CityName</div>
+                                </td>
+                                <td style="width:40%">
+                                    @* Yoğunluk çubuğu: en yoğun şubeye göre oran *@
+                                    <div class="progress" style="height:8px">
+                                        <div class="progress-bar" style="width:@(max == 0 ? 0 : branch.CargoCount * 100 / max)%; background-color:#fd8b00"></div>
+                                    </div>
+                                </td>
+                                <td class="text-end fw-bold" style="width:80px">@branch.CargoCount</td>
+                                <td class="text-end" style="width:56px">
+                                    <a href="/Manager/Dashboard/Index?branchId=@branch.BranchId" class="btn btn-icon btn-light" title="Şube paneli">
+                                        <span class="material-symbols-outlined">arrow_forward</span>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
         </div>
     </div>
     <div class="col-lg-4">
-        <div class="card h-100">
-            <div class="card-header fw-semibold">Durum Dağılımı</div>
-            <div class="card-body">
-                @if (statusItems.Any())
-                {
-                    <canvas id="statusChart"></canvas>
-                }
-                else
-                {
-                    <div class="text-muted small">Henüz kargo yok.</div>
-                }
-            </div>
+        <div class="d-flex flex-column gap-3 h-100">
+            @await Html.PartialAsync("_StatCard", new StatCardModel("Aktif Şube", Model.ActiveBranchCount.ToString(), "storefront", "Kargo kabul edebilen şubeler", "default", "/Admin/Branch/Index"))
+            @await Html.PartialAsync("_StatCard", new StatCardModel("Aktif Personel", Model.ActiveEmployeeCount.ToString(), "badge", "Şube ve transfer merkezlerinde", "default", "/Admin/Employee/Index"))
         </div>
     </div>
 </div>
-
-<div class="card">
-    <div class="card-header fw-semibold">En Yoğun 5 Şube <span class="text-muted small fw-normal">(son 30 gün, çıkan + gelen)</span></div>
-    @if (!Model.BusiestBranches.Any())
-    {
-        <div class="card-body text-muted small">Son 30 günde kargo hareketi yok.</div>
-    }
-    else
-    {
-        <table class="table table-hover mb-0">
-            <thead><tr><th>#</th><th>Şube</th><th>Şehir</th><th class="text-end">Kargo</th><th></th></tr></thead>
-            <tbody>
-                @for (var i = 0; i < Model.BusiestBranches.Count; i++)
-                {
-                    var branch = Model.BusiestBranches[i];
-                    <tr>
-                        <td>@(i + 1)</td>
-                        <td>@branch.BranchName</td>
-                        <td>@branch.CityName</td>
-                        <td class="text-end fw-semibold">@branch.CargoCount</td>
-                        <td class="text-end">
-                            <a asp-area="Manager" asp-controller="Dashboard" asp-action="Index" asp-route-branchId="@branch.BranchId" class="btn btn-sm btn-outline-secondary">Şube paneli</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
-</div>
-
-@section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <script>
-        new Chart(document.getElementById('dailyChart'), {
-            type: 'bar',
-            data: {
-                labels: @Json.Serialize(dayLabels),
-                datasets: [{ label: 'Kargo', data: @Json.Serialize(dayCounts), backgroundColor: '#0d6efd' }]
-            },
-            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
-        });
-
-        const statusCanvas = document.getElementById('statusChart');
-        if (statusCanvas) {
-            new Chart(statusCanvas, {
-                type: 'doughnut',
-                data: { labels: @Json.Serialize(statusLabels), datasets: [{ data: @Json.Serialize(statusCounts) }] },
-                options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } }
-            });
-        }
-    </script>
-}

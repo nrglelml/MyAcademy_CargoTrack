@@ -3,26 +3,33 @@
     ViewData["Title"] = "Personel Ekle";
 }
 
-<h3 class="mb-3">Personel Ekle</h3>
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel("Personel Ekle", "Sisteme kayıtlı bir kullanıcıyı şube veya transfer merkezine personel olarak atayın."))
 
-<form method="post" class="card card-body" style="max-width:640px">
-    <div asp-validation-summary="All" class="text-danger small"></div>
+<form method="post" class="form-card">
+    <div class="form-card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
-    <label class="form-label">Kullanıcı</label>
-    <select asp-for="AppUserId" asp-items="@ViewBag.Users" class="form-select">
-        <option value="">-- Kullanıcı seçin --</option>
-    </select>
-    <div class="form-text">Personel önce sisteme kayıt olmalıdır. Zaten personel olanlar listede görünmez.</div>
+        <p class="form-section-title">Kullanıcı</p>
+        <div class="mb-4">
+            <label asp-for="AppUserId" class="form-label">Kullanıcı hesabı</label>
+            <select asp-for="AppUserId" asp-items="@ViewBag.Users" class="form-select">
+                <option value="">Kullanıcı seçin</option>
+            </select>
+            <div class="form-hint">Personel önce sisteme kayıt olmalıdır. Zaten personel olanlar listede görünmez.</div>
+            <span asp-validation-for="AppUserId" class="text-danger small"></span>
+        </div>
 
-    <partial name="_WorkplaceFields" model="(Model.Position, Model.BranchId, Model.TransferCenterId)" />
+        <p class="form-section-title">Görev</p>
+        <partial name="_WorkplaceFields" model="(Model?.Position ?? EmployeePosition.Clerk, Model?.BranchId, Model?.TransferCenterId)" />
 
-    <label class="form-label mt-3">İşe giriş tarihi</label>
-    <input asp-for="HireDate" type="date" class="form-control" />
-
-    <div class="form-text mt-2">Pozisyon "Şube Müdürü" seçilirse kullanıcıya Manager rolü otomatik verilir.</div>
-
-    <div class="mt-4 d-flex gap-2">
-        <button class="btn btn-dark">Kaydet</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+        <div class="mt-3" style="max-width:240px">
+            <label asp-for="HireDate" class="form-label">İşe giriş tarihi</label>
+            <input asp-for="HireDate" type="date" class="form-control" />
+            <span asp-validation-for="HireDate" class="text-danger small"></span>
+        </div>
+    </div>
+    <div class="form-card-footer">
+        <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+        <button class="btn btn-primary">Kaydet</button>
     </div>
 </form>

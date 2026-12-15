@@ -1,45 +1,69 @@
 ﻿@model List<RoleAssignDto>
 @{
     ViewData["Title"] = "Rol Atama";
+
+    (string Text, string Description, string Icon) RoleInfo(string role) => role switch
+    {
+        "Admin" => ("Yönetici", "Tüm şubeler, tanımlar, raporlar ve kullanıcı yönetimi.", "admin_panel_settings"),
+        "Manager" => ("Şube Müdürü", "Seçilen şubenin kargo kabul, hareket ve teslimat işlemleri.", "store"),
+        "User" => ("Müşteri", "Kendi gönderdiği ve kendisine gelen kargoları görür.", "person"),
+        _ => (role, "", "badge")
+    };
 }
 
-<h3>Rol Atama</h3>
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel("Rol Atama", $"{ViewBag.fullName} kullanıcısının panel erişimini belirleyin."))
 
-<h4><strong>@ViewBag.fullName kullanıcısına rol atama işlemlerini aşağıdan gerçekleştirebilirsiniz.</strong></h4>
+<form method="post" class="form-card" style="max-width:640px">
+    <div class="form-card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
-<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <p class="form-section-title">Roller</p>
+        <div class="d-flex flex-column gap-2">
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                var info = RoleInfo(Model[i].RoleName);
+                <label class="switch-row mb-0" for="role-@Model[i].RoleName" style="cursor:pointer">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="stat-icon"><span class="material-symbols-outlined">@info.Icon</span></div>
+                        <div>
+                            <div class="fw-semibold">@info.Text</div>
+                            <div class="form-hint mt-0">@info.Description</div>
+                        </div>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input type="checkbox" class="form-check-input" asp-for="@Model[i].RoleExist" id="role-@Model[i].RoleName" />
+                    </div>
+                </label>
 
-<form method="post">
-
-    @for (int i = 0; i < Model.Count; i++)
-    {
-        <div>
-            <input type="checkbox" asp-for="@Model[i].RoleExist" id="role-@Model[i].RoleName" />
-            <label for="role-@Model[i].RoleName">@Model[i].RoleName</label>
-
-            <input type="hidden" asp-for="@Model[i].RoleName" />
-            <input type="hidden" asp-for="@Model[i].RoleId" />
-            <input type="hidden" asp-for="@Model[i].UserId" />
+                <input type="hidden" asp-for="@Model[i].RoleName" />
+                <input type="hidden" asp-for="@Model[i].RoleId" />
+                <input type="hidden" asp-for="@Model[i].UserId" />
+            }
         </div>
-    }
 
-    @* Manager rolü işaretliyse hangi şubenin müdürü olacağı seçilir *@
-    <div id="managerBranchGroup" class="my-3" style="max-width:420px">
-        <label class="form-label">Müdürü olacağı şube</label>
-        <select name="managerBranchId" class="form-select" asp-items="@ViewBag.Branches">
-            <option value="">-- Şube seçin --</option>
-        </select>
-        <div class="form-text">Kullanıcı bu şubenin müdürü olarak personel listesine eklenir.</div>
+        <div id="managerBranchGroup" class="mt-4">
+            <label class="form-label" for="managerBranchId">Müdürü olacağı şube</label>
+            <select name="managerBranchId" id="managerBranchId" class="form-select" asp-items="@ViewBag.Branches">
+                <option value="">Şube seçin</option>
+            </select>
+            <div class="form-hint">Kullanıcı bu şubenin müdürü olarak personel listesine eklenir. Her şubenin tek müdürü olabilir.</div>
+        </div>
     </div>
-
-    <button class="btn btn-dark">Rol Ata</button>
+    <div class="form-card-footer">
+        <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+        <button class="btn btn-primary">Kaydet</button>
+    </div>
 </form>
 
-<script>
-    // Şube seçimi yalnızca Manager rolü işaretliyken görünür
-    const managerCheckbox = document.getElementById('role-Manager');
-    const branchGroup = document.getElementById('managerBranchGroup');
-    const toggleBranch = () => branchGroup.style.display = managerCheckbox && managerCheckbox.checked ? 'block' : 'none';
-    if (managerCheckbox) managerCheckbox.addEventListener('change', toggleBranch);
-    toggleBranch();
-</script>
+@section Scripts {
+    <script>
+        // Şube seçimi yalnızca Şube Müdürü (Manager) rolü işaretliyken görünür
+        (() => {
+            const managerCheckbox = document.getElementById('role-Manager');
+            const branchGroup = document.getElementById('managerBranchGroup');
+            const toggleBranch = () => branchGroup.style.display = managerCheckbox && managerCheckbox.checked ? '' : 'none';
+            if (managerCheckbox) managerCheckbox.addEventListener('change', toggleBranch);
+            toggleBranch();
+        })();
+    </script>
+}

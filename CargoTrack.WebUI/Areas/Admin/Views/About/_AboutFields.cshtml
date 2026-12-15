@@ -1,0 +1,42 @@
+﻿@model (string? ImageUrl, string? Title, string? Description)
+
+<div class="mb-3">
+    <label class="form-label" for="Title">Başlık</label>
+    <input id="Title" name="Title" value="@Model.Title" class="form-control" placeholder="Hızlı ve güvenli kargonun adresi" />
+    @Html.ValidationMessage("Title", new { @class = "text-danger small" })
+</div>
+
+<div class="mb-3">
+    <label class="form-label" for="Description">Açıklama</label>
+    <textarea id="Description" name="Description" rows="8" class="form-control" placeholder="Şirketinizi tanıtan metin">@Model.Description</textarea>
+    <div class="form-hint">Her satır sitede ayrı bir paragraf olarak gösterilir.</div>
+    @Html.ValidationMessage("Description", new { @class = "text-danger small" })
+</div>
+
+<div class="row g-3 align-items-start">
+    <div class="col-md-8">
+        <label class="form-label" for="ImageUrl">Görsel adresi (URL)</label>
+        <input id="ImageUrl" name="ImageUrl" value="@Model.ImageUrl" class="form-control" placeholder="https://..." />
+        <div class="form-hint">İsteğe bağlı. Boş bırakılırsa metin tam genişlikte gösterilir.</div>
+        @Html.ValidationMessage("ImageUrl", new { @class = "text-danger small" })
+    </div>
+    <div class="col-md-4">
+      
+        <div class="border rounded-3 bg-light d-flex align-items-center justify-content-center overflow-hidden" style="height:110px">
+            <img id="imagePreview" src="@Model.ImageUrl" alt="" class="w-100 h-100" style="object-fit:cover; @(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "display:none" : "")" />
+            <span id="imagePlaceholder" class="material-symbols-outlined text-muted" style="font-size:32px; @(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "" : "display:none")">image</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const input = document.getElementById('ImageUrl');
+        const preview = document.getElementById('imagePreview');
+        const placeholder = document.getElementById('imagePlaceholder');
+        const show = ok => { preview.style.display = ok ? '' : 'none'; placeholder.style.display = ok ? 'none' : ''; };
+        input.addEventListener('input', () => { if (input.value.trim()) preview.src = input.value.trim(); else show(false); });
+        preview.addEventListener('load', () => show(true));
+        preview.addEventListener('error', () => show(false));
+    })();
+</script>

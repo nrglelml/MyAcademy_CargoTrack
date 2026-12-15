@@ -3,33 +3,50 @@
     ViewData["Title"] = "Hakkımızda";
 }
 
-<h3>Hakkımızda</h3>
-
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel("Hakkımızda", "Sitedeki Hakkımızda sayfasında gösterilen tanıtım metni. Tek kayıttır."))
 
 @if (Model is null)
 {
-    <div class="alert alert-info">Henüz Hakkımızda Bilgisi Oluşturulmamış</div>
-    <a asp-area="Admin" asp-controller="About" asp-action="Create" class="btn btn-dark">Hakkımızda Bilgisi Oluştur</a>
+    <div class="table-card">
+        @await Html.PartialAsync("_EmptyState", new EmptyStateModel("info", "Henüz Hakkımızda bilgisi oluşturulmamış",
+        "Oluşturana kadar sitedeki Hakkımızda sayfasında \"bilgi eklenmemiş\" uyarısı görünür.",
+        "Hakkımızda Bilgisi Oluştur", "/Admin/About/Create"))
+</div>
 }
 else
 {
-    <div class="card">
-        <div class="card-body d-flex gap-4 align-items-start">
+    <div class="card overflow-hidden" style="max-width:960px">
+        <div class="row g-0">
             @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
             {
-                <img src="@Model.ImageUrl" alt="@Model.Title" style="height:120px;width:120px;object-fit:cover;border-radius:50%" />
+                <div class="col-md-4">
+                    <img src="@Model.ImageUrl" alt="@Model.Title" class="w-100 h-100" style="object-fit:cover; min-height:220px" />
+                </div>
             }
-            <div class="flex-grow-1">
-                <h5 class="card-title">@Model.Title</h5>
-                <p class="card-text">@Model.Description</p>
+            <div class="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "col-12" : "col-md-8")">
+                <div class="card-body p-4">
+                    <div class="small text-uppercase fw-bold text-muted mb-2">Sitede görünen metin</div>
+                    <h4 class="mb-3">@Model.Title</h4>
+                    @foreach (var paragraph in (Model.Description ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        <p class="text-muted">@paragraph</p>
+                    }
+                </div>
             </div>
         </div>
-        <div class="card-footer bg-white d-flex gap-2">
-            <a asp-area="Admin" asp-controller="About" asp-action="Update" asp-route-id="@Model.Id" class="btn btn-info">Güncelle</a>
-            <form asp-area="Admin" asp-controller="About" asp-action="Delete" asp-route-id="@Model.Id" method="post"
-                  onsubmit="return confirm('Hakkımızda bilgisini silmek istediğinize emin misiniz?')">
-                <button type="submit" class="btn btn-danger">Sil</button>
-            </form>
+        <div class="form-card-footer justify-content-between">
+            <a href="/Default/About" target="_blank" class="btn btn-light d-inline-flex align-items-center gap-1">
+                <span class="material-symbols-outlined">open_in_new</span> Sitede gör
+            </a>
+            <div class="d-flex gap-2">
+                <form method="post" asp-action="Delete" asp-route-id="@Model.Id"
+                      data-confirm="Hakkımızda bilgisi silinsin mi?" data-confirm-detail="Sitedeki Hakkımızda sayfası boş görünecek.">
+                    <button type="submit" class="btn btn-outline-danger">Sil</button>
+                </form>
+                <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-primary d-inline-flex align-items-center gap-1">
+                    <span class="material-symbols-outlined">edit</span> Düzenle
+                </a>
+            </div>
         </div>
     </div>
 }

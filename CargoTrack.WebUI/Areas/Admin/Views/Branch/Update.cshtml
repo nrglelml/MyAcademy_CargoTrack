@@ -1,35 +1,28 @@
 ﻿@model UpdateBranchDto
 @{
-    ViewData["Title"] = "Update";
+    ViewData["Title"] = "Şube Düzenle";
 }
 
-<h3>Şube Güncelle</h3>
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel(Model.Name ?? "Şube Düzenle", "Şube bilgileri ve kargo kabul durumu."))
 
-<form method="post">
+<form method="post" class="form-card">
     <input type="hidden" asp-for="Id" />
-    <label>Şube İsmi</label>
-    <input type="text" asp-for="Name" class="form-control" />
-    <span class="text-danger" asp-validation-for="Name"></span>
-    <br />
-    <label>Şehir</label>
-    <select asp-for="CityId" class="form-control" asp-items="@ViewBag.cities">
-        <option disabled selected>---Şehri Seçiniz---</option>
-    </select>
-    <span class="text-danger" asp-validation-for="CityId"></span>
-    <br />
-    <label>Adres</label>
-<textarea asp-for="Address" class="form-control" rows="2"></textarea>
-    <span class="text-danger" asp-validation-for="Address"></span>
-    <br />
-    <label>Telefon</label>
-    <input type="tel" asp-for="PhoneNumber" class="form-control" placeholder="02161234567" />
-    <span class="text-danger" asp-validation-for="PhoneNumber"></span>
-    <br />
-    <div class="form-check mb-3">
-        <input class="form-check-input" type="checkbox" asp-for="IsActive" />
-        <label class="form-check-label" asp-for="IsActive">Aktif (pasif şubeye kargo kabul edilmez)</label>
-    </div>
-    <br />
-    <button class="btn btn-dark">Güncelle</button>
+    <div class="form-card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <partial name="_BranchFields" model="(Model.Name, Model.CityId, Model.Address, Model.PhoneNumber)" />
 
+        <div class="switch-row mt-4">
+            <div>
+                <div class="fw-semibold">Şube aktif</div>
+                <div class="form-hint mt-0">Pasif şubeye ve pasif şubeden kargo kabul edilmez; sitedeki şube listesinde görünmez.</div>
+            </div>
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" asp-for="IsActive" />
+            </div>
+        </div>
+    </div>
+    <div class="form-card-footer">
+        <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+        <button class="btn btn-primary">Güncelle</button>
+    </div>
 </form>

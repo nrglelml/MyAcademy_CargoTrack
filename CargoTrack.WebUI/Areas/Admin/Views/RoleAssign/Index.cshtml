@@ -1,44 +1,96 @@
 ﻿@model List<ResultUserDto>
 @{
-    ViewData["Title"] = "Index";
-    int count = 0;
+    ViewData["Title"] = "Kullanıcılar";
+
+    string Initials(ResultUserDto user) => $"{user.FirstName?.FirstOrDefault()}{user.LastName?.FirstOrDefault()}";
+
+    (string Text, string Class) RoleBadge(string role) => role switch
+    {
+        "Admin" => ("Yönetici", "tone-danger"),
+        "Manager" => ("Şube Müdürü", "tone-warning"),
+        "User" => ("Müşteri", "tone-info"),
+        _ => (role, "tone-muted")
+    };
 }
 
-<h3>Kullanıcı Listesi</h3>
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel("Kullanıcılar", $"{Model.Count} kayıtlı kullanıcı. Rol atamasıyla panel erişimi verilir; Şube Müdürü rolünde şube seçilir."))
 
-<table class="table table-bordered table-hover">
-
-    <tr>
-        <th>#</th>
-        <th>Ad Soyad</th>
-        <th>Email</th>
-        <th>Kullanıcı Adı</th>
-        <th>Roller</th>
-        <th>İşlemler</th>
-    </tr>
-
-    @foreach (var item in Model)
+<div class="table-card">
+    @if (!Model.Any())
     {
-        count++;
-        <tr>
-            <th>@count</th>
-            <td>@item.FullName</td>
-            <td>@item.Email</td>
-            <td>@item.UserName</td>
-            <td>
-                @foreach (var role in item.Roles)
-                {
-                    <span class="badge bg-info text-black">@role</span>
-                    <br />
-                }
-                
-            </td>
-            <td>
-                <a href="/Admin/RoleAssign/AssignRole/@item.Id" class="btn btn-dark">Rol Ata</a>
-            </td>
-        </tr>
+        @await Html.PartialAsync("_EmptyState", new EmptyStateModel("group", "Henüz kullanıcı yok"))
     }
+    else
+    {
+        <div class="px-3 py-3 border-bottom d-flex flex-wrap gap-2">
+            <input type="search" id="userSearch" class="form-control" placeholder="Ad, e-posta veya kullanıcı adı ile ara" style="max-width:340px" />
+            <select id="roleFilter" class="form-select" style="max-width:200px">
+                <option value="">Tüm roller</option>
+                <option value="Admin">Yönetici</option>
+                <option value="Manager">Şube Müdürü</option>
+                <option value="User">Müşteri</option>
+                <option value="-">Rolü olmayanlar</option>
+            </select>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="userTable">
+                <thead>
+                    <tr><th>Kullanıcı</th><th>E-posta</th><th>Roller</th><th class="text-end" style="width:130px"></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr data-roles="@(user.Roles.Any() ? string.Join(",", user.Roles) : "-")">
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="avatar-sm">@Initials(user)</span>
+                                    <div>
+                                        <div class="fw-semibold">@user.FullName</div>
+                                        <div class="small text-muted">@user.UserName</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="small">@user.Email</td>
+                            <td>
+                                @if (!user.Roles.Any())
+                                {
+                                    <span class="small text-muted">Rol yok</span>
+                                }
+                                @foreach (var role in user.Roles)
+                                {
+                                    var badge = RoleBadge(role);
+                                    <span class="badge @badge.Class me-1">@badge.Text</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <a asp-action="AssignRole" asp-route-id="@user.Id" class="btn btn-sm btn-light d-inline-flex align-items-center gap-1">
+                                    <span class="material-symbols-outlined" style="font-size:18px">manage_accounts</span> Rol Ata
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
 
-
-
-</table>
+@section Scripts {
+    <script>
+        (() => {
+            const search = document.getElementById('userSearch');
+            const role = document.getElementById('roleFilter');
+            if (!search) return;
+            const apply = () => {
+                const term = search.value.toLocaleLowerCase('tr');
+                document.querySelectorAll('#userTable tbody tr').forEach(row => {
+                    const textMatch = row.textContent.toLocaleLowerCase('tr').includes(term);
+                    const roleMatch = !role.value || row.dataset.roles.split(',').includes(role.value);
+                    row.hidden = !(textMatch && roleMatch);
+                });
+            };
+            search.addEventListener('input', apply);
+            role.addEventListener('change', apply);
+        })();
+    </script>
+}

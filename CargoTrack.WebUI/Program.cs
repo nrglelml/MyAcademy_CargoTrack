@@ -57,6 +57,14 @@ builder.Services.AddControllersWithViews(options =>
 {
     // doğrulamayı yalnızca FluentValidation yapsın; mesajlar Türkçe gelsin.
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+    // Model bağlama hataları (ör. şehir seçilmeden gönderilen Guid alanı) İngilizce yerine Türkçe
+    var messages = options.ModelBindingMessageProvider;
+    messages.SetValueMustNotBeNullAccessor(_ => "Bu alan boş bırakılamaz.");
+    messages.SetAttemptedValueIsInvalidAccessor((value, _) => $"'{value}' geçerli bir değer değil.");
+    messages.SetMissingBindRequiredValueAccessor(_ => "Bu alan zorunludur.");
+    messages.SetValueIsInvalidAccessor(_ => "Geçerli bir değer girin.");
+    messages.SetValueMustBeANumberAccessor(_ => "Bu alana bir sayı girilmelidir.");
+    messages.SetUnknownValueIsInvalidAccessor(_ => "Geçerli bir değer girin.");
 });
 
 // Global hata yönetimi: tüm yakalanmayan hatalar GlobalExceptionHandler'dan geçer (loglama + JSON / hata sayfası)

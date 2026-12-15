@@ -1,30 +1,17 @@
 ﻿@model CreateBranchDto
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Yeni Şube";
 }
 
-<h3>Yeni Şube Oluştur</h3>
+@await Html.PartialAsync("_PageHeader", new PageHeaderModel("Yeni Şube", "Şube eklendikten sonra Personel ekranından müdür ve personel atayabilirsiniz."))
 
-<form method="post">
-    <label>Şube İsmi</label>
-    <input type="text" asp-for="Name" class="form-control" />
-    <span class="text-danger" asp-validation-for="Name"></span>
-    <br />
-    <label>Şehir</label>
-    <select asp-for="CityId" class="form-control" asp-items="@ViewBag.cities">
-        <option disabled selected >---Şehri Seçiniz---</option>
-    </select>
-    <span class="text-danger" asp-validation-for="CityId"></span>
-    <br />
-    <label>Adres</label>
-<textarea asp-for="Address" class="form-control" rows="2"></textarea>
-    <span class="text-danger" asp-validation-for="Address"></span>
-    <br />
-    <label>Telefon</label>
-    <input type="tel" asp-for="PhoneNumber" class="form-control" placeholder="02161234567" />
-    <span class="text-danger" asp-validation-for="PhoneNumber"></span>
-    <br />
-    <br />
-    <button class="btn btn-dark">Kaydet</button>
-
+<form method="post" class="form-card">
+    <div class="form-card-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <partial name="_BranchFields" model="(Model?.Name, Model?.CityId ?? Guid.Empty, Model?.Address, Model?.PhoneNumber)" />
+    </div>
+    <div class="form-card-footer">
+        <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+        <button class="btn btn-primary">Kaydet</button>
+    </div>
 </form>
