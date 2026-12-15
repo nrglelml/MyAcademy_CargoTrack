@@ -20,7 +20,9 @@
     </div>
     <div class="text-end">
         <div class="text-muted small">Şu anki konum</div>
-        <div class="fw-semibold">@cargo.CurrentLocationName</div>
+        <div class="fw-semibold mb-2">@cargo.CurrentLocationName</div>
+        @* Pakete yapıştırılan etiket: QR okutulunca herkese açık takip sayfası açılır *@
+        <a asp-action="Label" asp-route-id="@cargo.Id" target="_blank" class="btn btn-sm btn-outline-dark">Etiket Yazdır</a>
     </div>
 </div>
 

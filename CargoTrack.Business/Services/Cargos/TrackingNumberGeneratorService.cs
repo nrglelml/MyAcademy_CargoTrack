@@ -1,5 +1,6 @@
 ﻿using CargoTrack.DataAccess.Repositories.Cargos;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 
 namespace CargoTrack.Business.Services.Cargos
 {
@@ -9,6 +10,12 @@ namespace CargoTrack.Business.Services.Cargos
 
         private const string Prefix = "MYC";
         private const int MaxAttempts = 10;
+     
+        private static readonly Regex FormatRegex = new(@"^MYC-\d{4}-\d{6}$", RegexOptions.Compiled);
+
+        // Takip numarası biçimi doğru mu (QR kod, arama gibi dışarıdan gelen değerler için)
+        public static bool IsValidFormat(string? trackCode)
+            => trackCode is not null && FormatRegex.IsMatch(trackCode);
 
         public async Task<string> GenerateAsync()
         {

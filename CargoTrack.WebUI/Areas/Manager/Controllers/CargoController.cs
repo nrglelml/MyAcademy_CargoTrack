@@ -71,7 +71,8 @@ namespace CargoTrack.WebUI.Areas.Manager.Controllers
                 {
                     var created = await _cargoService.CreateAsync(createCargoDto);
                     TempData["success"] = $"Kargo kabul edildi. Takip numarası: {created.TrackCode} · " +
-                                          $"Ücret: {created.Price:C2} · Tahmini teslim: {created.EstimatedDeliveryDate:dd.MM.yyyy}";
+                        $"Ücret: {created.Price:C2} · Tahmini teslim: {created.EstimatedDeliveryDate:dd.MM.yyyy} · " +
+                        "Etiketi yazdırıp pakete yapıştırmayı unutmayın.";
                     return RedirectToAction(nameof(Detail), new { id = created.Id });
                 }
                 catch (BusinessRuleException ex)
@@ -213,6 +214,11 @@ namespace CargoTrack.WebUI.Areas.Manager.Controllers
                 lastName = customer.LastName,
                 email = customer.Email
             });
+        }
+
+        public async Task<IActionResult> Label(Guid id)
+        {
+            return View(await _cargoService.GetDetailAsync(id));
         }
 
         private async Task LoadCreateLookupsAsync()

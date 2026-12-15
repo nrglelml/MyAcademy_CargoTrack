@@ -36,6 +36,8 @@ builder.Services.AddBusiness();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+// Takip sayfası ve kargo etiketi için QR kod (durumsuz, tek örnek yeterli)
+builder.Services.AddSingleton<IQRCodeService, QRCodeService>();
 
 builder.Services.AddIdentity<AppUser, AppRole>().AddEntityFrameworkStores<AppDbContext>();
 
