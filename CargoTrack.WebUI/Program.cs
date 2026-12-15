@@ -1,6 +1,7 @@
 ﻿using CargoTrack.Business;
 using CargoTrack.Business.Extensions;
 using CargoTrack.Business.Mappings;
+using CargoTrack.Business.Seed;
 using CargoTrack.Business.Services.Abouts;
 using CargoTrack.Business.Services.Branches;
 using CargoTrack.Business.Services.Cargos;
@@ -112,6 +113,11 @@ using (var scope = app.Services.CreateScope())
 
     var seeder = scope.ServiceProvider.GetRequiredService<DbSeeder>();
     await seeder.SeedAsync(seedOptions);
+    if (seedOptions.SeedSampleData)
+    {
+        var demoSeeder = scope.ServiceProvider.GetRequiredService<DemoDataSeeder>();
+        await demoSeeder.SeedAsync();
+    }
 }
 
 

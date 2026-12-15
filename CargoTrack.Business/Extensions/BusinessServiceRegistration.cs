@@ -1,4 +1,5 @@
 ﻿using CargoTrack.Business.Mappings;
+using CargoTrack.Business.Seed;
 using CargoTrack.Business.Services.Abouts;
 using CargoTrack.Business.Services.AuditLogs;
 using CargoTrack.Business.Services.Branches;
@@ -39,6 +40,9 @@ namespace CargoTrack.Business.Extensions
             services.AddScoped<ICargoPriceService, CargoPriceService>();
             services.AddScoped<IDashboardService, DashboardService>();
             services.AddScoped<IReportService, ReportService>();
+
+            // Geliştirme ortamı demo verisi (Program.cs açılışta çağırır)
+            services.AddScoped<DemoDataSeeder>();
 
             services.AddFluentValidationAutoValidation()
                     .AddFluentValidationClientsideAdapters()

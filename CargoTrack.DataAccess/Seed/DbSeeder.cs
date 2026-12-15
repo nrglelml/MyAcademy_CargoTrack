@@ -6,6 +6,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CargoTrack.DataAccess.Seed
 {
+    // Uygulama açılırken migration'ları uygular ve uygulamanın çalışması için gereken sabit veriyi ekler:
+    // şehirler, fiyat kuralları, roller ve ilk Admin. Her ortamda (production dahil) çalışır.
+    // Örnek / demo verisi burada değil, Business katmanındaki DemoDataSeeder'dadır (iş kurallarını kullanır).
+    // Her adım "zaten varsa ekleme" mantığıyla çalışır; tekrar tekrar çalıştırmak güvenlidir.
     public class DbSeeder(AppDbContext _context,
                           UserManager<AppUser> _userManager,
                           RoleManager<AppRole> _roleManager)
@@ -17,18 +21,10 @@ namespace CargoTrack.DataAccess.Seed
             await _context.Database.MigrateAsync();
 
             await SeedCitiesAsync();
-            await SeedRolesAsync();
-            await SeedAdminAsync(options.AdminUser);
-            await SeedCitiesAsync();
             await SeedPricesAsync();
             await SeedRolesAsync();
-
-            if (options.SeedSampleData)
-            {
-                await SeedSampleDataAsync();
-            }
+            await SeedAdminAsync(options.AdminUser);
         }
-
         private async Task SeedPricesAsync()
         {
             if (!await _context.CargoPrices.AnyAsync())
