@@ -1,0 +1,181 @@
+﻿@model PerformanceReportDto
+@{
+    ViewData["Title"] = "Performans Raporları";
+    string Rate(decimal? value) => value is null ? "-" : $"%{value:0.#}";
+}
+
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-4">
+    <div>
+        <h3 class="mb-0">Performans Raporları</h3>
+        <div class="text-muted small">@Model.StartDate.ToString("dd.MM.yyyy") – @Model.EndDate.ToString("dd.MM.yyyy") · @Model.DayCount gün</div>
+    </div>
+
+    @* Dönem seçimi; boş bırakılırsa son 30 gün *@
+    <form method="get" class="d-flex gap-2 align-items-end">
+        <div>
+            <label class="form-label small mb-0" for="startDate">Başlangıç</label>
+            <input type="date" id="startDate" name="StartDate" class="form-control form-control-sm" value="@Model.StartDate.ToString("yyyy-MM-dd")" />
+        </div>
+        <div>
+            <label class="form-label small mb-0" for="endDate">Bitiş</label>
+            <input type="date" id="endDate" name="EndDate" class="form-control form-control-sm" value="@Model.EndDate.ToString("yyyy-MM-dd")" />
+        </div>
+        <button class="btn btn-sm btn-primary">Uygula</button>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Son 30 gün</a>
+    </form>
+</div>
+
+@* Rapor 5: genel göstergeler *@
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Ortalama Teslimat Süresi</div>
+                <div class="fs-3 fw-semibold">@(Model.Summary.AverageDeliveryDays is { } days ? $"{days:0.#} gün" : "-")</div>
+                <div class="small text-muted">Kabulden teslime · @Model.Summary.Delivered teslimat</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Zamanında Teslimat Oranı</div>
+                <div class="fs-3 fw-semibold text-success">@Rate(Model.Summary.OnTimeRate)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">İade Oranı</div>
+                <div class="fs-3 fw-semibold text-danger">@Rate(Model.Summary.ReturnRate)</div>
+                <div class="small text-muted">@Model.Summary.Returned iade</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        @* Rapor 1: en fazla gönderen / teslim eden şube *@
+        <div class="card h-100">
+            <div class="card-body small">
+                <div class="text-muted">En fazla kargo gönderen</div>
+                <div class="fw-semibold mb-2">
+                    @(Model.TopSendingBranch is { } sending ? $"{sending.BranchName} ({sending.Accepted})" : "-")
+                </div>
+                <div class="text-muted">En fazla teslimat yapan</div>
+                <div class="fw-semibold">
+                    @(Model.TopDeliveringBranch is { } delivering ? $"{delivering.BranchName} ({delivering.Delivered})" : "-")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Rapor 2: şubelere göre işlem hacmi ve başarı oranı *@
+<div class="card mb-4">
+    <div class="card-header fw-semibold">Şube Performansı <span class="text-muted small fw-normal">(işlem hacmine göre)</span></div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Şube</th>
+                    <th>Şehir</th>
+                    <th class="text-end">Gönderilen</th>
+                    <th class="text-end">Teslim</th>
+                    <th class="text-end">İade</th>
+                    <th class="text-end">Hareket</th>
+                    <th class="text-end">Günlük Hacim</th>
+                    <th class="text-end">Başarı Oranı</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var branch in Model.Branches)
+                {
+                    <tr>
+                        <td>@branch.BranchName</td>
+                        <td>@branch.CityName</td>
+                        <td class="text-end">@branch.Accepted</td>
+                        <td class="text-end">@branch.Delivered</td>
+                        <td class="text-end">@branch.Returned</td>
+                        <td class="text-end">@branch.MovementCount</td>
+                        <td class="text-end">@branch.DailyVolume.ToString("0.#")</td>
+                        <td class="text-end fw-semibold">@Rate(branch.SuccessRate)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-3">
+    @* Rapor 3: en fazla geciken kargoya sahip şubeler *@
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">En Fazla Geciken Şubeler</div>
+            @if (!Model.MostDelayedBranches.Any())
+            {
+                <div class="card-body text-muted small">Gecikme yok.</div>
+            }
+            else
+            {
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Şube</th><th class="text-end" title="Dönemde tahmini tarihten sonra teslim edilen">Geç Teslim</th><th class="text-end" title="Şu an gecikmede olan">Şu An Geciken</th><th class="text-end">Toplam</th></tr></thead>
+                    <tbody>
+                        @foreach (var branch in Model.MostDelayedBranches)
+                        {
+                            <tr>
+                                <td>@branch.BranchName</td>
+                                <td class="text-end">@branch.LateDelivered</td>
+                                <td class="text-end">
+                                    <a asp-area="Manager" asp-controller="Cargo" asp-action="Index" asp-route-BranchId="@branch.BranchId" asp-route-Direction="Incoming" asp-route-OnlyDelayed="true">@branch.CurrentlyDelayed</a>
+                                </td>
+                                <td class="text-end fw-semibold text-danger">@branch.TotalDelayed</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            <div class="card-footer bg-white small text-muted">Gecikmeler varış şubesine göre sayılır.</div>
+        </div>
+    </div>
+
+    @* Rapor 4: personel performansı *@
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">Personel Performansı</div>
+            @if (!Model.Employees.Any())
+            {
+                <div class="card-body text-muted small">Personel kaydı yok.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Personel</th>
+                                <th>Görev / Yer</th>
+                                <th class="text-end">Teslimat</th>
+                                <th class="text-end">Başarısız</th>
+                                <th class="text-end">Başarı</th>
+                                <th class="text-end">Günlük İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var employee in Model.Employees)
+                            {
+                                <tr>
+                                    <td>@employee.FullName</td>
+                                    <td class="small">@employee.Position.GetDisplayName()<br /><span class="text-muted">@employee.WorkplaceName</span></td>
+                                    <td class="text-end">@employee.Deliveries</td>
+                                    <td class="text-end">@employee.FailedDeliveries</td>
+                                    <td class="text-end">@Rate(employee.SuccessRate)</td>
+                                    <td class="text-end" title="Dönemde @employee.MovementCount hareket">@employee.DailyMovements.ToString("0.#")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

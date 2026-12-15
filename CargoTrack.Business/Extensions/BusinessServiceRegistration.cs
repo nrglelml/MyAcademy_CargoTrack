@@ -9,6 +9,7 @@ using CargoTrack.Business.Services.Dashboards;
 using CargoTrack.Business.Services.Employees;
 using CargoTrack.Business.Services.Prices;
 using CargoTrack.Business.Services.Pricing;
+using CargoTrack.Business.Services.Reports;
 using CargoTrack.Business.Services.TransferCenters;
 using CargoTrack.Business.Services.Users;
 using FluentValidation;
@@ -37,6 +38,7 @@ namespace CargoTrack.Business.Extensions
             services.AddScoped<ICustomerService, CustomerService>();
             services.AddScoped<ICargoPriceService, CargoPriceService>();
             services.AddScoped<IDashboardService, DashboardService>();
+            services.AddScoped<IReportService, ReportService>();
 
             services.AddFluentValidationAutoValidation()
                     .AddFluentValidationClientsideAdapters()

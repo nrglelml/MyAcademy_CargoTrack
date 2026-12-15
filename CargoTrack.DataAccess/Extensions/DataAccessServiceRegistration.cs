@@ -11,6 +11,7 @@ using CargoTrack.DataAccess.Repositories.Customers;
 using CargoTrack.DataAccess.Repositories.Deliveries;
 using CargoTrack.DataAccess.Repositories.DeliveryExceptions;
 using CargoTrack.DataAccess.Repositories.Employees;
+using CargoTrack.DataAccess.Repositories.Reports;
 using CargoTrack.DataAccess.Repositories.TransferCenters;
 using CargoTrack.DataAccess.Seed;
 using CargoTrack.DataAccess.UnitOfWorks;
@@ -41,6 +42,7 @@ namespace CargoTrack.DataAccess.Extensions
             services.AddScoped<ICargoPriceRepo, CargoPriceRepo>();
             services.AddScoped<IAdditionalServicePriceRepo, AdditionalServicePriceRepo>();
             services.AddScoped<IAuditLogRepo, AuditLogRepo>();
+            services.AddScoped<IReportRepo, ReportRepo>();
 
             services.AddScoped<DbSeeder>();
 
