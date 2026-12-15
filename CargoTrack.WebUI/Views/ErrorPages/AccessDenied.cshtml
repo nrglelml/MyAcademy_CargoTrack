@@ -1,9 +1,12 @@
 ﻿@{
     ViewData["Title"] = "Yetkisiz Erişim";
-    Layout = "~/Views/Shared/_UILayout.cshtml";
+    Layout = "_ErrorLayout";
+
     ViewData["ErrorIcon"] = "lock";
+    ViewData["ErrorTone"] = "warning";
     ViewData["ErrorCode"] = "403";
     ViewData["ErrorHeading"] = "Bu sayfaya erişim yetkiniz yok";
     ViewData["ErrorMessage"] = "Görüntülemek istediğiniz sayfa farklı bir rol gerektiriyor. Farklı bir hesapla giriş yapmayı deneyebilirsiniz.";
 }
+
 <partial name="_ErrorCard" view-data="ViewData" />

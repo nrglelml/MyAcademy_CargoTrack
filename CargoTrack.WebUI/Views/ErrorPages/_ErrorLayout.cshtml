@@ -1,0 +1,26 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="robots" content="noindex" />
+    <title>@(ViewData["Title"] ?? "Hata") · CargoTrack</title>
+    <partial name="_ThemeHead" />
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-b from-surface-container-low to-background">
+    <header class="px-gutter py-6 max-w-container-max-width mx-auto w-full">
+        <a href="/Default/Index" class="inline-flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">package_2</span>
+            <span class="font-headline-md text-headline-md font-bold text-on-background">CargoTrack</span>
+        </a>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center px-margin-mobile md:px-gutter pb-section-padding">
+        @RenderBody()
+    </main>
+
+    <footer class="text-center text-sm text-outline py-6">
+        © @DateTime.Now.Year CargoTrack Lojistik A.Ş.
+    </footer>
+</body>
+</html>

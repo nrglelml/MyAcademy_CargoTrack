@@ -3,23 +3,53 @@
     var code = ViewData["ErrorCode"] as string ?? "";
     var heading = ViewData["ErrorHeading"] as string ?? "Bir hata oluştu";
     var message = ViewData["ErrorMessage"] as string ?? "";
+
+    // Hata türüne göre vurgu rengi: info (404), warning (403 / iş kuralı), danger (500)
+    var (iconClass, ringClass) = (ViewData["ErrorTone"] as string) switch
+    {
+        "warning" => ("bg-[#fff3e0] text-[#e65100]", "ring-[#ffe0b2]"),
+        "danger" => ("bg-[#ffebee] text-[#c62828]", "ring-[#ffcdd2]"),
+        _ => ("bg-surface-container-high text-primary-container", "ring-surface-container")
+    };
+
+    var isNumericCode = int.TryParse(code, out _);
 }
 
-<div class="flex flex-col items-center justify-center text-center py-16">
-    <div class="w-20 h-20 rounded-full bg-surface-container-high flex items-center justify-center text-primary-container mb-6">
-        <span class="material-symbols-outlined text-[40px]">@icon</span>
-    </div>
-    <p class="font-label-caps text-label-caps text-outline uppercase mb-2">@code</p>
-    <h1 class="font-headline-lg text-headline-lg text-primary-container mb-3">@heading</h1>
-    <p class="text-on-surface-variant font-body-md max-w-md mb-8">@message</p>
-    <div class="flex gap-3">
-        <a href="/Default/Index" class="flex items-center gap-2 bg-secondary-container text-on-secondary px-6 py-2.5 rounded-lg font-semibold hover:bg-opacity-90 transition-colors shadow-sm">
-            <span class="material-symbols-outlined">home</span>
-            Ana Sayfaya Dön
-        </a>
-        <a href="javascript:history.back()" class="flex items-center gap-2 bg-surface-container-high text-primary-container border border-primary-container/20 px-4 py-2.5 rounded-lg font-semibold hover:bg-surface-container-highest transition-colors">
-            <span class="material-symbols-outlined">arrow_back</span>
-            Geri Git
-        </a>
+<div class="relative w-full max-w-xl text-center">
+    @if (isNumericCode)
+    {
+        <div class="absolute inset-x-0 -top-16 md:-top-24 select-none pointer-events-none font-bold leading-none text-[140px] md:text-[200px] text-primary-container/5" aria-hidden="true">@code</div>
+    }
+
+    <div class="relative bg-white rounded-2xl border border-outline-variant/60 shadow-lg px-6 py-10 md:px-12 md:py-12">
+        <div class="w-20 h-20 rounded-full @iconClass ring-8 @ringClass flex items-center justify-center mx-auto mb-6">
+            <span class="material-symbols-outlined text-[40px]">@icon</span>
+        </div>
+
+        @if (!string.IsNullOrEmpty(code))
+        {
+            <p class="font-label-caps text-label-caps text-outline uppercase tracking-widest mb-2">@(isNumericCode ? $"Hata {code}" : code)</p>
+        }
+        <h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary-container mb-3">@heading</h1>
+        <p class="text-on-surface-variant font-body-md max-w-md mx-auto mb-8">@message</p>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <button type="button"
+                    onclick="history.length > 1 ? history.back() : location.href = '/Default/Index'"
+                    class="flex items-center justify-center gap-2 bg-surface-container-high text-primary-container border border-primary-container/20 px-6 py-3 rounded-lg font-semibold hover:bg-surface-container-highest transition-colors">
+                <span class="material-symbols-outlined">arrow_back</span>
+                Geri Dön
+            </button>
+            <a href="/Default/Index"
+               class="flex items-center justify-center gap-2 bg-secondary-container text-on-secondary px-6 py-3 rounded-lg font-semibold hover:bg-opacity-90 transition-colors shadow-sm">
+                <span class="material-symbols-outlined">home</span>
+                Ana Sayfaya Dön
+            </a>
+        </div>
+
+        @if (ViewData["ErrorFooter"] is string footer)
+        {
+            <p class="mt-8 pt-6 border-t border-outline-variant/50 text-sm text-outline">@footer</p>
+        }
     </div>
 </div>
