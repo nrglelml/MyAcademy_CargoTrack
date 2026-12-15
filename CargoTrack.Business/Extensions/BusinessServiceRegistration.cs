@@ -5,6 +5,7 @@ using CargoTrack.Business.Services.Branches;
 using CargoTrack.Business.Services.Cargos;
 using CargoTrack.Business.Services.Cities;
 using CargoTrack.Business.Services.Customers;
+using CargoTrack.Business.Services.Dashboards;
 using CargoTrack.Business.Services.Employees;
 using CargoTrack.Business.Services.Prices;
 using CargoTrack.Business.Services.Pricing;
@@ -35,6 +36,7 @@ namespace CargoTrack.Business.Extensions
             services.AddScoped<IEmployeeService, EmployeeService>();
             services.AddScoped<ICustomerService, CustomerService>();
             services.AddScoped<ICargoPriceService, CargoPriceService>();
+            services.AddScoped<IDashboardService, DashboardService>();
 
             services.AddFluentValidationAutoValidation()
                     .AddFluentValidationClientsideAdapters()

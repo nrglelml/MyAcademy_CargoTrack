@@ -17,6 +17,9 @@ namespace CargoTrack.WebUI.Controllers
         [HttpPost]
         public async Task<IActionResult> Index(LoginUserDto loginUserDto)
         {
+            if (!ModelState.IsValid)
+                return View(loginUserDto);
+
             var result = await _signInManager.PasswordSignInAsync(loginUserDto.UserName, loginUserDto.Password, false, false);
 
             if (!result.Succeeded)
@@ -43,7 +46,7 @@ namespace CargoTrack.WebUI.Controllers
                 return Redirect("/User/Dashboard/Index");
             }
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Default");
 
         }
 

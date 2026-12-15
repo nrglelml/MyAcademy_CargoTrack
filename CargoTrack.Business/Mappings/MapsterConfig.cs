@@ -1,6 +1,7 @@
 ﻿using CargoTrack.Business.Rules;
 using CargoTrack.DTO.DTOs.CargoDtos;
 using CargoTrack.DTO.DTOs.CustomerDtos;
+using CargoTrack.DTO.DTOs.DashboardDtos;
 using CargoTrack.DTO.DTOs.EmployeeDtos;
 using CargoTrack.Entity.Entities;
 using Mapster;
@@ -31,6 +32,14 @@ namespace CargoTrack.Business.Mappings
                          ? src.PerformedByUser.FirstName + " " + src.PerformedByUser.LastName
                          : string.Empty);
 
+            // Hareket kaydı → dashboard'daki son hareketler (takip no ile)
+            TypeAdapterConfig<CargoMovement, RecentMovementDto>.NewConfig()
+                .Map(dest => dest.TrackCode, src => src.Cargo != null ? src.Cargo.TrackCode : string.Empty)
+                .Map(dest => dest.LocationName, src => LocationOf(src))
+                .Map(dest => dest.PerformedByName,
+                     src => src.PerformedByUser != null
+                         ? src.PerformedByUser.FirstName + " " + src.PerformedByUser.LastName
+                         : string.Empty);
             // Hareket → herkese açık zaman çizelgesi (kişi bilgisi yok)
             TypeAdapterConfig<CargoMovement, CargoTimelineItemDto>.NewConfig()
                 .Map(dest => dest.Status, src => src.ToStatus)
