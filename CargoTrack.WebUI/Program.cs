@@ -39,7 +39,9 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 // Takip sayfası ve kargo etiketi için QR kod (durumsuz, tek örnek yeterli)
 builder.Services.AddSingleton<IQRCodeService, QRCodeService>();
 
-builder.Services.AddIdentity<AppUser, AppRole>().AddEntityFrameworkStores<AppDbContext>();
+builder.Services.AddIdentity<AppUser, AppRole>().
+    AddEntityFrameworkStores<AppDbContext>().
+    AddErrorDescriber<TurkishIdentityErrorDescriber>(); // kayıt formundaki Identity hataları Türkçe
 
 
 builder.Services.ConfigureApplicationCookie(config =>
@@ -51,7 +53,11 @@ builder.Services.ConfigureApplicationCookie(config =>
 });
 
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // doğrulamayı yalnızca FluentValidation yapsın; mesajlar Türkçe gelsin.
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+});
 
 // Global hata yönetimi: tüm yakalanmayan hatalar GlobalExceptionHandler'dan geçer (loglama + JSON / hata sayfası)
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();

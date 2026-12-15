@@ -1,67 +1,147 @@
 ﻿@model RegisterUserDto
 @{
-    ViewData["Title"] = "Signup";
+    // Bağımsız sayfa: menü ve footer yok, tema _ThemeHead'den gelir
+    Layout = null;
+    ViewData["AuthHeading"] = "Kargolarınızı tek hesaptan yönetin";
+
+    // Ortak alan sınıfları (ikonlu input)
+    const string fieldClass = "auth-input w-full h-12 pl-11 rounded-lg border border-outline-variant bg-white text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary";
+    const string inputClass = fieldClass + " pr-4";
+    const string passwordClass = fieldClass + " pr-12"; // sağda göz ikonu için yer
+    const string iconClass = "material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]";
+    const string labelClass = "block text-sm font-semibold text-on-background mb-1.5";
 }
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Kayıt Ol · CargoTrack</title>
+    <partial name="_ThemeHead" />
+    <partial name="_AuthStyles" />
+</head>
+<body class="min-h-screen flex bg-surface">
+    <partial name="_AuthBrandPanel" view-data="ViewData" />
 
-<h1>Kullanıcı Kayıt Formu</h1>
-
-<div class="container-fluid col-8">
-    <form method="post">
-
-        <div class="row col-12">
-
-            <div class="form-group col-6">
-                <label>Ad</label>
-                <input type="text" asp-for="FirstName" class="form-control" />
-                <span class="text-danger" asp-validation-for="FirstName"></span>
-            </div>
-            <div class="form-group col-6">
-                <label>Soyad</label>
-                <input type="text" asp-for="LastName" class="form-control" />
-                <span class="text-danger" asp-validation-for="LastName"></span>
-            </div>
-
+    <main class="flex-1 flex flex-col">
+        @* Mobilde marka paneli yok: logo ve takip linki üstte *@
+        <div class="flex items-center justify-between px-margin-mobile md:px-gutter py-5 lg:justify-end">
+            <a href="/Default/Index" class="flex items-center gap-2 lg:hidden">
+                <span class="material-symbols-outlined text-primary">package_2</span>
+                <span class="font-headline-md text-xl font-bold text-on-background">CargoTrack</span>
+            </a>
+            <a href="/Default/Index" class="text-sm font-semibold text-on-surface-variant hover:text-primary flex items-center gap-1">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                Kargo takibe dön
+            </a>
         </div>
 
-        <div class="row col-12">
-            <div class="form-group col-6">
-                <label>Email</label>
-                <input type="text" asp-for="Email" class="form-control" />
-                <span class="text-danger" asp-validation-for="Email"></span>
-            </div>
-            <div class="form-group col-6">
-                <label>Telefon</label>
-                <input type="tel" asp-for="PhoneNumber" class="form-control" placeholder="05321234567" />
-                <span class="text-danger" asp-validation-for="PhoneNumber"></span>
+        <div class="flex-1 flex items-center justify-center px-margin-mobile md:px-gutter pb-12">
+            <div class="w-full max-w-xl">
+                <div class="mb-8">
+                    <h1 class="font-headline-lg text-headline-lg text-primary-container mb-2">Hesap Oluştur</h1>
+                    <p class="text-on-surface-variant">Birkaç bilgiyle kaydolun, gönderdiğiniz ve size gelen tüm kargoları tek ekrandan takip edin.</p>
+                </div>
+
+                @* Telefon zaten kayıtlı, kullanıcı adı alınmış gibi alan dışı hatalar *@
+                <div asp-validation-summary="ModelOnly"
+                     class="mb-6 rounded-lg border border-[#ffcdd2] bg-[#ffebee] px-4 py-3 text-[#c62828] text-sm [&.validation-summary-valid]:hidden"></div>
+
+                <form method="post" asp-controller="Register" asp-action="Signup" class="flex flex-col gap-5" novalidate>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label asp-for="FirstName" class="@labelClass">Ad</label>
+                            <div class="relative">
+                                <span class="@iconClass">badge</span>
+                                <input asp-for="FirstName" autocomplete="given-name" autofocus class="@inputClass" placeholder="Ayşe" />
+                            </div>
+                            <span asp-validation-for="FirstName"></span>
+                        </div>
+                        <div>
+                            <label asp-for="LastName" class="@labelClass">Soyad</label>
+                            <div class="relative">
+                                <span class="@iconClass">badge</span>
+                                <input asp-for="LastName" autocomplete="family-name" class="@inputClass" placeholder="Yılmaz" />
+                            </div>
+                            <span asp-validation-for="LastName"></span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label asp-for="Email" class="@labelClass">E-posta</label>
+                            <div class="relative">
+                                <span class="@iconClass">mail</span>
+                                <input asp-for="Email" type="email" autocomplete="email" class="@inputClass" placeholder="ornek@mail.com" />
+                            </div>
+                            <span asp-validation-for="Email"></span>
+                        </div>
+                        <div>
+                            <label asp-for="PhoneNumber" class="@labelClass">Telefon</label>
+                            <div class="relative">
+                                <span class="@iconClass">call</span>
+                                <input asp-for="PhoneNumber" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" class="@inputClass" placeholder="05321234567" />
+                            </div>
+                            <span asp-validation-for="PhoneNumber"></span>
+                        </div>
+                    </div>
+
+                    @* Müşteri kaydı telefona göre eşleşir: şubede bu numarayla gönderilen kargolar hesaba bağlanır *@
+                    <div class="-mt-2 flex items-start gap-2 rounded-lg bg-surface-container-low px-4 py-3 text-sm text-on-surface-variant">
+                        <span class="material-symbols-outlined text-[18px] text-primary-container">info</span>
+                        <span>Daha önce bu telefon numarasıyla kargo gönderdiyseniz veya size kargo geldiyse, o kargolar hesabınızda otomatik olarak görünür.</span>
+                    </div>
+
+                    <div>
+                        <label asp-for="UserName" class="@labelClass">Kullanıcı Adı</label>
+                        <div class="relative">
+                            <span class="@iconClass">person</span>
+                            <input asp-for="UserName" autocomplete="username" class="@inputClass" placeholder="ayse.yilmaz" />
+                        </div>
+                        <span asp-validation-for="UserName"></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label asp-for="Password" class="@labelClass">Şifre</label>
+                            <div class="relative">
+                                <span class="@iconClass">lock</span>
+                                <input asp-for="Password" type="password" autocomplete="new-password" class="@passwordClass" placeholder="••••••••" />
+                                <button type="button" onclick="togglePassword(this)" aria-label="Şifreyi göster"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded text-outline hover:text-primary">
+                                    <span class="material-symbols-outlined text-[20px]">visibility</span>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password"></span>
+                        </div>
+                        <div>
+                            <label asp-for="ConfirmPassword" class="@labelClass">Şifre Tekrarı</label>
+                            <div class="relative">
+                                <span class="@iconClass">lock_reset</span>
+                                <input asp-for="ConfirmPassword" type="password" autocomplete="new-password" class="@passwordClass" placeholder="••••••••" />
+                                <button type="button" onclick="togglePassword(this)" aria-label="Şifreyi göster"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded text-outline hover:text-primary">
+                                    <span class="material-symbols-outlined text-[20px]">visibility</span>
+                                </button>
+                            </div>
+                            <span asp-validation-for="ConfirmPassword"></span>
+                        </div>
+                    </div>
+                    <p class="-mt-2 text-xs text-outline">En az 6 karakter; büyük harf, küçük harf, rakam ve özel karakter (! ? * . gibi) içermelidir.</p>
+
+                    <button type="submit"
+                            class="h-12 w-full bg-secondary-container text-on-secondary rounded-lg font-semibold flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:bg-opacity-90 transition">
+                        Hesap Oluştur
+                        <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+                    </button>
+                </form>
+
+                <div class="mt-8 pt-6 border-t border-outline-variant/60 text-center text-on-surface-variant">
+                    Zaten hesabınız var mı?
+                    <a href="/Login/Index" class="font-semibold text-primary-container hover:text-secondary hover:underline">Giriş yapın</a>
+                </div>
             </div>
         </div>
-        <div class="row col-12">
-            <div class="form-group">
-                <label>Kullanıcı Adı</label>
-                <input type="text" asp-for="UserName" class="form-control" />
-                <span class="text-danger" asp-validation-for="UserName"></span>
-            </div>
-        </div>
-
-        <div class="row col-12">
-            <div class="form-group col-6">
-                <label>Şifre</label>
-                <input type="password" asp-for="Password" class="form-control" />
-                <span class="text-danger" asp-validation-for="Password"></span>
-            </div>
-
-            <div class="form-group col-6">
-                <label>Şifre Tekrarı</label>
-                <input type="password" asp-for="ConfirmPassword" class="form-control" />
-                <span class="text-danger" asp-validation-for="ConfirmPassword"></span>
-            </div>
-        </div>
-
-        <div asp-validation-summary="All" class="text-danger"></div>
-
-
-        <button class="btn btn-dark">Kayıt Ol</button>
-
-    </form>
-</div>
-
+    </main>
+</body>
+</html>

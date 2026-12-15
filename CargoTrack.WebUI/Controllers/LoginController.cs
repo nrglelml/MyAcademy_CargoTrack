@@ -9,14 +9,17 @@ namespace CargoTrack.WebUI.Controllers
     public class LoginController(SignInManager<AppUser> _signInManager,
                                  UserManager<AppUser> _userManager) : Controller
     {
-        public IActionResult Index()
+        public IActionResult Index(string? returnUrl)
         {
-            return View();
+            ViewBag.ReturnUrl = returnUrl;
+            return View(new LoginUserDto { UserName = TempData["registeredUserName"] as string ?? "" });
         }
 
         [HttpPost]
-        public async Task<IActionResult> Index(LoginUserDto loginUserDto)
+        public async Task<IActionResult> Index(LoginUserDto loginUserDto, string? returnUrl)
         {
+            ViewBag.ReturnUrl = returnUrl;
+
             if (!ModelState.IsValid)
                 return View(loginUserDto);
 
@@ -27,6 +30,9 @@ namespace CargoTrack.WebUI.Controllers
                 ModelState.AddModelError(string.Empty, "Kullanıcı adı veya şifre hatalı.");
                 return View(loginUserDto);
             }
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                return LocalRedirect(returnUrl);
 
             var user = await _userManager.FindByNameAsync(loginUserDto.UserName);
             var userRoles = await _userManager.GetRolesAsync(user);

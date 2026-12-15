@@ -41,7 +41,8 @@ namespace CargoTrack.WebUI.Controllers
                 }
                 return View(registerUserDto);
             }
-
+            TempData["success"] = "Hesabınız oluşturuldu. Şimdi giriş yapabilirsiniz.";
+            TempData["registeredUserName"] = registerUserDto.UserName;
             return RedirectToAction("Index", "Login");
         }
     }

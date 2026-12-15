@@ -1,17 +1,100 @@
 ﻿@model LoginUserDto
 @{
-    ViewData["Title"] = "Index";
+    // Bağımsız sayfa: menü ve footer yok, tema _ThemeHead'den gelir
+    Layout = null;
+    ViewData["AuthHeading"] = "Tekrar hoş geldiniz";
+    var returnUrl = ViewBag.ReturnUrl as string;
+    var success = TempData["success"] as string;
 }
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Giriş Yap · CargoTrack</title>
+    <partial name="_ThemeHead" />
+    <partial name="_AuthStyles" />
+</head>
+<body class="min-h-screen flex bg-surface">
+    <partial name="_AuthBrandPanel" view-data="ViewData" />
 
-<h1>Giriş Sayfası</h1>
+    <main class="flex-1 flex flex-col">
+        @* Mobilde marka paneli yok: logo ve takip linki üstte *@
+        <div class="flex items-center justify-between px-margin-mobile md:px-gutter py-5 lg:justify-end">
+            <a href="/Default/Index" class="flex items-center gap-2 lg:hidden">
+                <span class="material-symbols-outlined text-primary">package_2</span>
+                <span class="font-headline-md text-xl font-bold text-on-background">CargoTrack</span>
+            </a>
+            <a href="/Default/Index" class="text-sm font-semibold text-on-surface-variant hover:text-primary flex items-center gap-1">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                Kargo takibe dön
+            </a>
+        </div>
 
-<form method="post">
-    <label>Kullanıcı Adı</label>
-    <input type="text" asp-for="UserName" class="form-control" required />
-    <br />
-    <label>Şifre</label>
-    <input type="password" asp-for="Password" class="form-control" required />
-    <br />
-    <div class="text-danger" asp-validation-summary="All"></div>
-    <button class="btn btn-dark">Giriş Yap</button>
-</form>
+        <div class="flex-1 flex items-center justify-center px-margin-mobile md:px-gutter pb-12">
+            <div class="w-full max-w-md">
+                <div class="mb-8">
+                    <h1 class="font-headline-lg text-headline-lg text-primary-container mb-2">Giriş Yap</h1>
+                    <p class="text-on-surface-variant">Hesabınıza giriş yaparak kargolarınızı ve panelinizi görüntüleyin.</p>
+                </div>
+
+                @if (success is not null)
+                {
+                    <div class="mb-6 flex items-center gap-2 rounded-lg border border-[#c8e6c9] bg-[#e8f5e9] px-4 py-3 text-[#2e7d32]" role="status">
+                        <span class="material-symbols-outlined">check_circle</span>
+                        <span>@success</span>
+                    </div>
+                }
+
+                @* Kullanıcı adı / şifre hatası gibi alan dışı hatalar *@
+                <div asp-validation-summary="ModelOnly"
+                     class="mb-6 rounded-lg border border-[#ffcdd2] bg-[#ffebee] px-4 py-3 text-[#c62828] text-sm [&.validation-summary-valid]:hidden"></div>
+
+                <form method="post" asp-controller="Login" asp-action="Index" asp-route-returnUrl="@returnUrl" class="flex flex-col gap-5" novalidate>
+                    <div>
+                        <label asp-for="UserName" class="block text-sm font-semibold text-on-background mb-1.5">Kullanıcı Adı</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">person</span>
+                            <input asp-for="UserName" autocomplete="username" autofocus
+                                   class="auth-input w-full h-12 pl-11 pr-4 rounded-lg border border-outline-variant bg-white text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                                   placeholder="kullanici.adi" />
+                        </div>
+                        <span asp-validation-for="UserName"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="Password" class="block text-sm font-semibold text-on-background mb-1.5">Şifre</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">lock</span>
+                            <input asp-for="Password" type="password" autocomplete="current-password"
+                                   class="auth-input w-full h-12 pl-11 pr-12 rounded-lg border border-outline-variant bg-white text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                                   placeholder="••••••••" />
+                            <button type="button" onclick="togglePassword(this)" aria-label="Şifreyi göster"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded text-outline hover:text-primary">
+                                <span class="material-symbols-outlined text-[20px]">visibility</span>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password"></span>
+                    </div>
+
+                    <label class="flex items-center gap-2 text-sm text-on-surface-variant select-none cursor-pointer">
+                        <input asp-for="RememberMe" type="checkbox" class="rounded border-outline-variant text-secondary-container focus:ring-secondary-container" />
+                        Beni hatırla
+                    </label>
+
+                    <button type="submit"
+                            class="h-12 w-full bg-secondary-container text-on-secondary rounded-lg font-semibold flex items-center justify-center gap-2 shadow-sm hover:shadow-md hover:bg-opacity-90 transition">
+                        Giriş Yap
+                        <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+                    </button>
+                </form>
+
+                <div class="mt-8 pt-6 border-t border-outline-variant/60 text-center text-on-surface-variant">
+                    Hesabınız yok mu?
+                    <a href="/Register/Signup" class="font-semibold text-primary-container hover:text-secondary hover:underline">Hemen kayıt olun</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

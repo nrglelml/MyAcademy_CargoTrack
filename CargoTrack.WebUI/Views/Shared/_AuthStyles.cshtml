@@ -1,0 +1,30 @@
+﻿@* Giriş / kayıt formlarının ortak stilleri  *@
+<style>
+    .auth-input.input-validation-error {
+        border-color: #c62828;
+        box-shadow: 0 0 0 1px #c62828;
+    }
+
+    .field-validation-error {
+        display: block;
+        margin-top: .25rem;
+        font-size: .875rem;
+        color: #c62828;
+    }
+
+    .validation-summary-errors ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+</style>
+<script>
+    // Şifre alanının yanındaki göz ikonu: şifreyi göster / gizle
+    function togglePassword(button) {
+        const input = button.parentElement.querySelector('input');
+        const visible = input.type === 'text';
+        input.type = visible ? 'password' : 'text';
+        button.querySelector('span').textContent = visible ? 'visibility' : 'visibility_off';
+        button.setAttribute('aria-label', visible ? 'Şifreyi göster' : 'Şifreyi gizle');
+    }
+</script>
