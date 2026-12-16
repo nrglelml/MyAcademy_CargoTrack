@@ -25,7 +25,7 @@ Uygulama yalnızca kayıt ekleyip listeleyen bir CRUD projesi değildir. Bir kar
 - [Teknik beklentiler](#teknik-beklentiler)
 - [Kurulum](#kurulum)
 - [Demo hesaplar ve örnek veri](#demo-hesaplar-ve-örnek-veri)
-- [Testler](#testler)
+
 
 ---
 
@@ -256,7 +256,7 @@ Uygulama yalnızca kayıt ekleyip listeleyen bir CRUD projesi değildir. Bir kar
 | `CargoTrack.DataAccess` | EF Core `AppDbContext`, Fluent API konfigürasyonları, `IRepository<T>` / `GenericRepository<T>`, domain repository'leri, Unit of Work, migration'lar, temel seed |
 | `CargoTrack.Business` | Her domain için özel servis (generic servis yok), iş kuralları (`Rules`), Mapster dönüşümleri, FluentValidation kuralları, demo verisi |
 | `CargoTrack.WebUI` | MVC controller'lar, Admin / Manager / User area'ları, view'lar, ViewComponent'ler, partial view'lar, global hata yönetimi |
-| `CargoTrack.Tests` | xUnit + Moq birim testleri (iş kuralları, fiyat ve iş akışı servisleri) |
+
 
 ### İstek akışı
 
@@ -285,7 +285,7 @@ flowchart LR
 | `DeliveryCodeGenerator` | 6 haneli teslimat kodu |
 | `TrackingNumberGenerator` | Benzersiz `MYC-YYYY-NNNNNN` takip numarası |
 
-Kurallar statik ve test edilebilir sınıflardır. Servisler (`CargoService`, `CargoWorkflowService`, `CargoPricingService`, ...) bunları kullanır; demo verisi de aynı kurallarla üretilir.
+Kurallar statik sınıflardır. Servisler (`CargoService`, `CargoWorkflowService`, `CargoPricingService`, ...) bunları kullanır; demo verisi de aynı kurallarla üretilir.
 
 ---
 
@@ -331,7 +331,7 @@ Desi                     = En × Boy × Yükseklik / 3000
 
 - **Fiyat kuralının seçimi.** Kural, mesafe tipine (şehir içi, bölge içi, bölgeler arası; şehirler 7 coğrafi bölgeye ayrılır) ve teslimat tipine (standart, ekspres) göre belirlenir.
 - **Yönetim.** Kurallar ve ek hizmet ücretleri Admin panelinden yönetilir. Pasif şubeye ya da şubeden, aktif fiyat kuralı olmayan güzergahta veya sunulmayan ek hizmetle kargo kabul edilmez.
-- **Örnek.** `MYC-2026-849251` (bölgeler arası, standart) ücreti 222,00 ₺; bu hesap birim testlerde de doğrulanır.
+- **Örnek.** `MYC-2026-849251` (bölgeler arası, standart) ücreti 222,00 ₺
 
 ### SLA ve tahmini teslimat
 - **Otomatik hesap.** `EstimatedDeliveryDate`, kabul anında fiyat kuralındaki iş günü sayısıyla hesaplanır; pazar günleri sayılmaz.
@@ -467,24 +467,6 @@ Veri sabit bir tohumla (seed) üretilir; her kurulumda aynı çıkar. Örnek tak
 
 ---
 
-## Testler
-
-`CargoTrack.Tests` projesi xUnit ve Moq ile iş kurallarını ve servisleri test eder:
-
-| Test sınıfı | Kapsam |
-| --- | --- |
-| `CargoMeasurementTests` | Desi ve ücretlendirilecek ağırlık, yuvarlama |
-| `DistanceResolverTests` | Şehir içi, bölge içi ve bölgeler arası |
-| `SlaCalculatorTests` | Tahmini teslim tarihi, pazar günü atlama |
-| `CargoStatusTransitionsTests` | İzin verilen ve verilmeyen geçişler, son durumlar |
-| `CodeFormatTests` | Takip numarası ve teslimat kodu biçimi |
-| `CargoPricingServiceTests` | Case örneği (222 ₺), dahil ağırlık, aynı ek hizmetin bir kez ücretlenmesi, sunulmayan hizmet, pasif şube, eksik fiyat kuralı |
-| `CargoWorkflowServiceTests` | Geçerli ve geçersiz durum değişikliği, doğru ve yanlış teslimat kodu, 3. denemede otomatik iade, yeniden dağıtımda yeni kod |
-
-```bash
-dotnet test
-```
-
 ---
 
 ## Proje yapısı
@@ -503,7 +485,7 @@ MyAcademy_CargoTrack
 │   ├── ViewComponents         # StatusChart, DailyCargoChart, PanelMenu, UserMenu
 │   ├── ExceptionHandling      # GlobalExceptionHandler
 │   └── wwwroot                # panel.css, panel.js, görseller
-└── CargoTrack.Tests           # Rules ve Services testleri
+
 ```
 
 **Arayüz:**
