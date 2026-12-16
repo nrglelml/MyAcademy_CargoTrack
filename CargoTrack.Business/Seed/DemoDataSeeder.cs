@@ -84,6 +84,7 @@ namespace CargoTrack.Business.Seed
         private static readonly string[] LastNames =
             ["Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Yıldız", "Yıldırım", "Öztürk", "Aydın", "Özdemir",
              "Arslan", "Doğan", "Kılıç", "Aslan", "Çetin", "Kara", "Koç", "Kurt", "Özkan", "Şimşek"];
+        private readonly HashSet<string> _usedNames = ["Ayşe Yılmaz", "Mehmet Demir"];
 
         // Seed sırasında oluşturulan kayıtlar
         private readonly Dictionary<string, Branch> _branches = [];
@@ -161,30 +162,22 @@ namespace CargoTrack.Business.Seed
 
         private async Task SeedEmployeesAsync()
         {
-            var nameIndex = 0;
-            (string First, string Last) NextName()
-            {
-                var name = (FirstNames[nameIndex % FirstNames.Length], LastNames[(nameIndex * 7 + 3) % LastNames.Length]);
-                nameIndex++;
-                return name;
-            }
-
             foreach (var (branchName, _, key, _) in BranchDefinitions)
             {
                 var branch = _branches[branchName];
 
                 // Önceki sürümün örnek verisinden kalan müdür varsa tekrar eklenmez
                 if (!await _employeeRepo.AnyAsync(e => e.BranchId == branch.Id && e.Position == EmployeePosition.Manager))
-                    await AddEmployeeAsync($"mudur.{key}", NextName(), EmployeePosition.Manager, branch.Id, null, RoleNames.Manager);
+                    await AddEmployeeAsync($"mudur.{key}", UniqueName(), EmployeePosition.Manager, branch.Id, null, RoleNames.Manager);
 
-                _clerks[branch.Id] = await AddEmployeeAsync($"gise.{key}", NextName(), EmployeePosition.Clerk, branch.Id, null, null);
-                _couriers[branch.Id] = await AddEmployeeAsync($"kurye.{key}", NextName(), EmployeePosition.Courier, branch.Id, null, null);
+                _clerks[branch.Id] = await AddEmployeeAsync($"gise.{key}", UniqueName(), EmployeePosition.Clerk, branch.Id, null, null);
+                _couriers[branch.Id] = await AddEmployeeAsync($"kurye.{key}", UniqueName(), EmployeePosition.Courier, branch.Id, null, null);
             }
 
             foreach (var (centerName, _, key, _) in TransferCenterDefinitions)
             {
                 var center = _transferCenters[centerName];
-                _transferStaff[center.Id] = await AddEmployeeAsync($"transfer.{key}", NextName(), EmployeePosition.TransferStaff, null, center.Id, null);
+                _transferStaff[center.Id] = await AddEmployeeAsync($"transfer.{key}", UniqueName(), EmployeePosition.TransferStaff, null, center.Id, null);
             }
 
             await _unitOfWork.SaveChangesAsync();
@@ -238,7 +231,16 @@ namespace CargoTrack.Business.Seed
         }
 
         // ---------------------------------------------------------------- Müşteriler
-
+        private (string First, string Last) UniqueName()
+        {
+            while (true)
+            {
+                var first = FirstNames[_random.Next(FirstNames.Length)];
+                var last = LastNames[_random.Next(LastNames.Length)];
+                if (_usedNames.Add($"{first} {last}"))
+                    return (first, last);
+            }
+        }
         private async Task<(List<Customer> Customers, Customer SampleSender, Customer SampleReceiver)> SeedCustomersAsync()
         {
             // Örnek müşteri hesabı (User rolü) ve sisteme kayıtlı olmayan örnek alıcı
@@ -250,10 +252,11 @@ namespace CargoTrack.Business.Seed
 
             for (var i = 0; i < 40; i++)
             {
+                var (firstName, lastName) = UniqueName();
                 var customer = new Customer
                 {
-                    FirstName = FirstNames[_random.Next(FirstNames.Length)],
-                    LastName = LastNames[_random.Next(LastNames.Length)],
+                    FirstName = firstName,
+                    LastName = lastName,
                     PhoneNumber = $"0533{i + 1:0000000}"
                 };
                 await _customerRepo.AddAsync(customer);
